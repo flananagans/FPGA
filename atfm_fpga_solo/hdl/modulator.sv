@@ -2,7 +2,7 @@
 module modulator
 #(
     MAX_HARMONIC = 10,
-    DATA_WIDTH = 16
+    DATA_WIDTH = 18
 ) (
     input wire          clk,
     input wire          rst,
@@ -11,9 +11,8 @@ module modulator
     input wire signed [MAX_HARMONIC-1:0][DATA_WIDTH-1:0] b_values,
     input wire signed [MAX_HARMONIC-1:0][DATA_WIDTH-1:0] sin_harmonics,
     input wire signed [MAX_HARMONIC-1:0][DATA_WIDTH-1:0] cos_harmonics,
-    output logic signed [DATA_WIDTH-1:0] modulator_sum_out,
+    output logic signed [DATA_WIDTH-1:0] modulator_sum_out, //output should be Q5.13 (range +/-16 since max is ~14)
     output logic data_valid_out,
-    output logic overflow_err,
     output logic busy
 );
 
@@ -42,14 +41,16 @@ module modulator
     // fxp_resize #(.WI(MAC_WIDTH), .FI(PROD_FRAC), .WO(DATA_WIDTH), .FO(OUT_FRAC))
     // u_out (.x(mac_cur), .y(sum_q));
 
+    localparam int OUT_INT_BITS  = 5;
     localparam int PROD_FRAC = 2*(DATA_WIDTH-1);
-    localparam int OUT_FRAC  = DATA_WIDTH-1;
-    logic signed [DATA_WIDTH-1:0] raw_mod_sum_out;
-    fixed_pt_resize #(
-        .WIDTH_X(MAC_WIDTH), .FRAC_WIDTH_X(PROD_FRAC),
-        .WIDTH_Z(DATA_WIDTH),   .FRAC_WIDTH_Z(OUT_FRAC),
-        .CLAMP()
-    ) mod_sum_resize (.X(mac_cur), .Z(raw_mod_sum_out), .overflow(overflow_err));
+    localparam int OUT_FRAC  = DATA_WIDTH-OUT_INT_BITS;
+    localparam int MAC_CUR_SHIFT  = PROD_FRAC - OUT_FRAC; // 34 - 13 = 21
+    // logic signed [DATA_WIDTH-1:0] raw_mod_sum_out;
+    // fixed_pt_resize #(
+    //     .WIDTH_X(MAC_WIDTH), .FRAC_WIDTH_X(PROD_FRAC),
+    //     .WIDTH_Z(DATA_WIDTH),   .FRAC_WIDTH_Z(OUT_FRAC),
+    //     .CLAMP(0)
+    // ) mod_sum_resize (.X(mac_cur), .Z(raw_mod_sum_out), .overflow(overflow_err));
 
     typedef enum logic [1:0] {
         BUFFER,
@@ -125,7 +126,7 @@ module modulator
                 end
 
                 DONE: begin
-                    modulator_sum_out <= raw_mod_sum_out;
+                    modulator_sum_out <= mac_cur >>> MAC_CUR_SHIFT;
                     // modulator_sum_out <= mac_cur >>> (DATA_WIDTH - 1);
                     // modulator_sum_out <= (mac_rnd > OUT_MAX) ? MOD_SUM_OUT_MAX[DATA_WIDTH-1:0] :
                     //                      (mac_rnd < OUT_MIN) ? MOD_SUM_OUT_MIN[DATA_WIDTH-1:0] :

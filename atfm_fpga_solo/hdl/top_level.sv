@@ -471,7 +471,6 @@ module top_level
                 .sin_harmonics(sin_reg),
                 .modulator_sum_out(mod_sum_out_arr[i]),
                 .data_valid_out(mod_val_out_arr[i]),
-                .overflow_err(),
                 .busy(mod_busy_arr[i])
             );
         end
