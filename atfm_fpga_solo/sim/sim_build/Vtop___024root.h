@@ -29,7 +29,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vtop___024root final {
     CData/*0:0*/ pid_controller__DOT__data_valid_out;
     CData/*0:0*/ pid_controller__DOT__busy;
     CData/*0:0*/ pid_controller__DOT__accept_data;
-    CData/*0:0*/ pid_controller__DOT__store_prods;
+    CData/*0:0*/ pid_controller__DOT__update_out;
     CData/*0:0*/ pid_controller__DOT__non_pos_i_prod;
     CData/*0:0*/ pid_controller__DOT__i_clamp;
     CData/*0:0*/ pid_controller__DOT__sat_hi_current;
@@ -52,6 +52,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vtop___024root final {
     IData/*18:0*/ pid_controller__DOT__deriv_vel;
     IData/*19:0*/ pid_controller__DOT__deriv_scaled;
     IData/*19:0*/ pid_controller__DOT__deriv_vel_filt;
+    IData/*19:0*/ pid_controller__DOT__deriv_vel_filt_d;
     IData/*28:0*/ pid_controller__DOT__p_prod;
     IData/*28:0*/ pid_controller__DOT__i_prod;
     IData/*28:0*/ pid_controller__DOT__d_prod;
@@ -62,6 +63,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vtop___024root final {
     IData/*31:0*/ pid_controller__DOT__pid_sum;
     IData/*31:0*/ pid_controller__DOT__unbounded_pid_sum;
     IData/*28:0*/ pid_controller__DOT__i_bounded;
+    QData/*33:0*/ pid_controller__DOT__d_wide_prod;
     VlUnpacked<QData/*63:0*/, 1> __VstlTriggered;
     VlUnpacked<QData/*63:0*/, 1> __VicoTriggered;
     VlUnpacked<QData/*63:0*/, 1> __VactTriggered;

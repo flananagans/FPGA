@@ -1,0 +1,1 @@
+{"name": "mul_q8.8xq8.8_to_q4.12_UNDER", "tag": "z_boundary", "format": "Q8.8 x Q8.8 -> Q4.12", "iz": 4, "need": 16, "obs": 5, "n": 495, "ovf": 106, "flag": 106, "undet": 0, "false": 0, "mism": 0, "tmax": 0.9375, "tmean": -0.33274421593830333, "wmax": 16.000228881835938, "result": "pass"}

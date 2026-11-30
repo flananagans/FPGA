@@ -7,12 +7,13 @@ module modulator
     input wire          clk,
     input wire          rst,
     input wire          data_valid_in,
-    input wire signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] a_values,
-    input wire signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] b_values,
-    input wire signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] sin_harmonics,
-    input wire signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] cos_harmonics,
+    input wire signed [DATA_WIDTH-1:0] a_values [MAX_HARMONIC-1:0],
+    input wire signed [DATA_WIDTH-1:0] b_values [MAX_HARMONIC-1:0],
+    input wire signed [DATA_WIDTH-1:0] sin_harmonics [MAX_HARMONIC-1:0],
+    input wire signed [DATA_WIDTH-1:0] cos_harmonics [MAX_HARMONIC-1:0],
     output logic signed [DATA_WIDTH-1:0] modulator_sum_out,
     output logic data_valid_out,
+    output logic overflow_err,
     output logic busy
 );
 
@@ -20,16 +21,35 @@ module modulator
     // = (CORDIC_NUM_ITER + 1) + 1 (storing after hgen_valid_out) + MAX_HARMONIC
 
     localparam MAC_WIDTH = 2*DATA_WIDTH + $clog2(2*MAX_HARMONIC);
-    logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] a_reg;
-    logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] b_reg;
+    logic signed [DATA_WIDTH-1:0] a_reg [MAX_HARMONIC-1:0];
+    logic signed [DATA_WIDTH-1:0] b_reg [MAX_HARMONIC-1:0];
 
-    logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] sin_reg; // Output sine.
-    logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] cos_reg; // Output cosine for [1, MAX_HARMONIC]
+    logic signed [DATA_WIDTH-1:0] sin_reg [MAX_HARMONIC-1:0]; // Output sine.
+    logic signed [DATA_WIDTH-1:0] cos_reg [MAX_HARMONIC-1:0]; // Output cosine for [1, MAX_HARMONIC]
     // logic mult_acc_active;
 
+    localparam LOAD_MAC_DELAY = 2;
     logic [$clog2(MAX_HARMONIC + LOAD_MAC_DELAY + 1)-1:0] idx;
     logic signed [MAC_WIDTH -1:0] mac_cur, mac_next;
 
+    // clamp values
+    // localparam logic signed [MAC_WIDTH-1:0] MOD_SUM_OUT_MAX =  MAC_WIDTH'(2**(DATA_WIDTH-1) - 1);
+    // localparam logic signed [MAC_WIDTH-1:0] MOD_SUM_OUT_MIN = -MAC_WIDTH'(2**(DATA_WIDTH-1));
+
+    // logic signed [MAC_WIDTH-1:0] mac_rnd;
+    // assign mac_rnd = (mac_cur + (MAC_WIDTH'(1) <<< (DATA_WIDTH-2))) >>> DATA_WIDTH-1;   // round to nearest
+
+    // fxp_resize #(.WI(MAC_WIDTH), .FI(PROD_FRAC), .WO(DATA_WIDTH), .FO(OUT_FRAC))
+    // u_out (.x(mac_cur), .y(sum_q));
+
+    localparam int PROD_FRAC = 2*(DATA_WIDTH-1);
+    localparam int OUT_FRAC  = DATA_WIDTH-1;
+    logic signed [DATA_WIDTH-1:0] raw_mod_sum_out;
+    fixed_pt_resize #(
+        .WIDTH_X(MAC_WIDTH), .FRAC_WIDTH_X(PROD_FRAC),
+        .WIDTH_Z(DATA_WIDTH),   .FRAC_WIDTH_Z(OUT_FRAC),
+        .CLAMP(CLAMP)
+    ) mod_sum_resize (.X(mac_cur), .Z(raw_mod_sum_out), .overflow(overflow_err));
 
     typedef enum logic [1:0] {
         BUFFER,
@@ -44,7 +64,7 @@ module modulator
     //     + $signed(b_reg[idx]) * $signed(sin_reg[idx]);
     // end
 
-    localparam LOAD_MAC_DELAY = 2;
+
     logic signed [DATA_WIDTH-1:0] a_temp, b_temp, sin_temp, cos_temp;
     logic signed [2*DATA_WIDTH-1:0] prod_a_temp, prod_b_temp;
 
@@ -105,7 +125,11 @@ module modulator
                 end
 
                 DONE: begin
-                    modulator_sum_out <= mac_cur >>> (DATA_WIDTH - 1);
+                    modulator_sum_out <= raw_mod_sum_out;
+                    // modulator_sum_out <= mac_cur >>> (DATA_WIDTH - 1);
+                    // modulator_sum_out <= (mac_rnd > OUT_MAX) ? MOD_SUM_OUT_MAX[DATA_WIDTH-1:0] :
+                    //                      (mac_rnd < OUT_MIN) ? MOD_SUM_OUT_MIN[DATA_WIDTH-1:0] :
+                    //                       mac_rnd[DATA_WIDTH-1:0];
                     data_valid_out    <= 1'b1;
                     busy              <= 1'b0;
                     mac_state         <= BUFFER;

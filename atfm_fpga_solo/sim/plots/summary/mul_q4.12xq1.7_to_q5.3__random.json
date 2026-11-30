@@ -1,0 +1,1 @@
+{"name": "mul_q4.12xq1.7_to_q5.3", "tag": "random", "format": "Q4.12 x Q1.7 -> Q5.3", "iz": 5, "need": 5, "obs": 5, "n": 4000, "ovf": 0, "flag": 0, "undet": 0, "false": 0, "mism": 0, "tmax": 0.9999847412109375, "tmean": -0.470726505279541, "wmax": 0.0, "result": "pass"}

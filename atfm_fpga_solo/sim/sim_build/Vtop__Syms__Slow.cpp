@@ -35,13 +35,15 @@ extern const VlVarTableEntry Vtop___024root__VpiVarTable1[] = {
     {"accept_data", offsetof(Vtop___024root, pid_controller__DOT__accept_data), VLVT_UINT8, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY), 0, 0, {0, 0, 0, 0, 0, 0}},
     {"busy", offsetof(Vtop___024root, pid_controller__DOT__busy), VLVT_UINT8, (VLVD_NODIR|VLVF_PUB_RW), 0, 0, {0, 0, 0, 0, 0, 0}},
     {"clk", offsetof(Vtop___024root, pid_controller__DOT__clk), VLVT_UINT8, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY|VLVF_NET), 0, 0, {0, 0, 0, 0, 0, 0}},
-    {"d_prod", offsetof(Vtop___024root, pid_controller__DOT__d_prod), VLVT_UINT32, (VLVD_NODIR|VLVF_PUB_RW|VLVF_SIGNED), 0, 1, {28, 0, 0, 0, 0, 0}},
+    {"d_prod", offsetof(Vtop___024root, pid_controller__DOT__d_prod), VLVT_UINT32, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY|VLVF_SIGNED), 0, 1, {28, 0, 0, 0, 0, 0}},
     {"d_term", offsetof(Vtop___024root, pid_controller__DOT__d_term), VLVT_UINT32, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY|VLVF_SIGNED), 0, 1, {28, 0, 0, 0, 0, 0}},
+    {"d_wide_prod", offsetof(Vtop___024root, pid_controller__DOT__d_wide_prod), VLVT_UINT64, (VLVD_NODIR|VLVF_PUB_RW|VLVF_SIGNED), 0, 1, {33, 0, 0, 0, 0, 0}},
     {"data_valid_in", offsetof(Vtop___024root, pid_controller__DOT__data_valid_in), VLVT_UINT8, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY|VLVF_NET), 0, 0, {0, 0, 0, 0, 0, 0}},
     {"data_valid_out", offsetof(Vtop___024root, pid_controller__DOT__data_valid_out), VLVT_UINT8, (VLVD_NODIR|VLVF_PUB_RW), 0, 0, {0, 0, 0, 0, 0, 0}},
     {"deriv_scaled", offsetof(Vtop___024root, pid_controller__DOT__deriv_scaled), VLVT_UINT32, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY|VLVF_SIGNED), 0, 1, {19, 0, 0, 0, 0, 0}},
     {"deriv_vel", offsetof(Vtop___024root, pid_controller__DOT__deriv_vel), VLVT_UINT32, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY|VLVF_SIGNED), 0, 1, {18, 0, 0, 0, 0, 0}},
-    {"deriv_vel_filt", offsetof(Vtop___024root, pid_controller__DOT__deriv_vel_filt), VLVT_UINT32, (VLVD_NODIR|VLVF_PUB_RW|VLVF_SIGNED), 0, 1, {19, 0, 0, 0, 0, 0}},
+    {"deriv_vel_filt", offsetof(Vtop___024root, pid_controller__DOT__deriv_vel_filt), VLVT_UINT32, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY|VLVF_SIGNED), 0, 1, {19, 0, 0, 0, 0, 0}},
+    {"deriv_vel_filt_d", offsetof(Vtop___024root, pid_controller__DOT__deriv_vel_filt_d), VLVT_UINT32, (VLVD_NODIR|VLVF_PUB_RW|VLVF_SIGNED), 0, 1, {19, 0, 0, 0, 0, 0}},
     {"des_state", offsetof(Vtop___024root, pid_controller__DOT__des_state), VLVT_UINT16, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY|VLVF_SIGNED|VLVF_NET), 0, 1, {11, 0, 0, 0, 0, 0}},
     {"i_bounded", offsetof(Vtop___024root, pid_controller__DOT__i_bounded), VLVT_UINT32, (VLVD_NODIR|VLVF_PUB_RW|VLVF_SIGNED), 0, 1, {28, 0, 0, 0, 0, 0}},
     {"i_clamp", offsetof(Vtop___024root, pid_controller__DOT__i_clamp), VLVT_UINT8, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY), 0, 0, {0, 0, 0, 0, 0, 0}},
@@ -59,8 +61,8 @@ extern const VlVarTableEntry Vtop___024root__VpiVarTable1[] = {
     {"sat_hi_current", offsetof(Vtop___024root, pid_controller__DOT__sat_hi_current), VLVT_UINT8, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY), 0, 0, {0, 0, 0, 0, 0, 0}},
     {"sat_lo", offsetof(Vtop___024root, pid_controller__DOT__sat_lo), VLVT_UINT8, (VLVD_NODIR|VLVF_PUB_RW), 0, 0, {0, 0, 0, 0, 0, 0}},
     {"sat_lo_current", offsetof(Vtop___024root, pid_controller__DOT__sat_lo_current), VLVT_UINT8, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY), 0, 0, {0, 0, 0, 0, 0, 0}},
-    {"store_prods", offsetof(Vtop___024root, pid_controller__DOT__store_prods), VLVT_UINT8, (VLVD_NODIR|VLVF_PUB_RW), 0, 0, {0, 0, 0, 0, 0, 0}},
     {"unbounded_pid_sum", offsetof(Vtop___024root, pid_controller__DOT__unbounded_pid_sum), VLVT_UINT32, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY|VLVF_SIGNED), 0, 1, {31, 0, 0, 0, 0, 0}},
+    {"update_out", offsetof(Vtop___024root, pid_controller__DOT__update_out), VLVT_UINT8, (VLVD_NODIR|VLVF_PUB_RW), 0, 0, {0, 0, 0, 0, 0, 0}},
     {"vel", offsetof(Vtop___024root, pid_controller__DOT__vel), VLVT_UINT16, (VLVD_NODIR|VLVF_PUB_RW|VLVF_CONTINUOUSLY|VLVF_SIGNED), 0, 1, {12, 0, 0, 0, 0, 0}},
     {"vel_d", offsetof(Vtop___024root, pid_controller__DOT__vel_d), VLVT_UINT16, (VLVD_NODIR|VLVF_PUB_RW|VLVF_SIGNED), 0, 1, {12, 0, 0, 0, 0, 0}},
 };
@@ -80,7 +82,7 @@ Vtop__Syms::Vtop__Syms(VerilatedContext* contextp, const char* namep, Vtop* mode
     , TOP{this, namep}
 {
     // Check resources
-    Verilated::stackCheck(189);
+    Verilated::stackCheck(185);
     // Setup sub module instances
     // Configure time unit / time precision
     _vm_contextp__->timeunit(-12);
@@ -96,7 +98,7 @@ Vtop__Syms::Vtop__Syms(VerilatedContext* contextp, const char* namep, Vtop* mode
     // Setup export functions - final: 1
     // Setup public variables
     __Vscopep_TOP->varsInsertFromTable(Vtop___024root__VpiVarTable0, 13, &(TOP));
-    __Vscopep_pid_controller->varsInsertFromTable(Vtop___024root__VpiVarTable1, 34, &(TOP));
+    __Vscopep_pid_controller->varsInsertFromTable(Vtop___024root__VpiVarTable1, 36, &(TOP));
     __Vscopep_pid_controller->varInsert("ALPHA_DIV_FACTOR", const_cast<void*>(static_cast<const void*>(&(TOP.pid_controller__DOT__ALPHA_DIV_FACTOR))), true, VLVT_UINT32, VLVD_NODIR|VLVF_PUB_RW|VLVF_SIGNED, 0, 1 ,31,0);
     __Vscopep_pid_controller->varInsert("DERIV_FRAC_BITS", const_cast<void*>(static_cast<const void*>(&(TOP.pid_controller__DOT__DERIV_FRAC_BITS))), true, VLVT_UINT32, VLVD_NODIR|VLVF_PUB_RW|VLVF_SIGNED, 0, 1 ,31,0);
     __Vscopep_pid_controller->varInsert("FRAC_WIDTH", const_cast<void*>(static_cast<const void*>(&(TOP.pid_controller__DOT__FRAC_WIDTH))), true, VLVT_UINT32, VLVD_NODIR|VLVF_PUB_RW|VLVF_SIGNED, 0, 1 ,31,0);

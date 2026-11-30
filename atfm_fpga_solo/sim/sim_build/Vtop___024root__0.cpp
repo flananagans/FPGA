@@ -159,33 +159,40 @@ void Vtop___024root___ico_sequent__TOP__0(Vtop___024root* vlSelf) {
                >> 0x0000001cU));
     vlSelfRef.pid_controller__DOT__p_term = (0x1fffffffU 
                                              & VL_SHIFTRS_III(29,29,32, vlSelfRef.pid_controller__DOT__p_prod, 7U));
-    vlSelfRef.pid_controller__DOT__d_term = (0x1fffffffU 
-                                             & VL_SHIFTRS_III(29,29,32, vlSelfRef.pid_controller__DOT__d_prod, 7U));
     vlSelfRef.pid_controller__DOT__data_valid_in = vlSelfRef.data_valid_in;
     vlSelfRef.pid_controller__DOT__inp_state = vlSelfRef.inp_state;
     vlSelfRef.pid_controller__DOT__des_state = vlSelfRef.des_state;
     vlSelfRef.pid_controller__DOT__i_next = (0x3fffffffU 
                                              & (VL_EXTENDS_II(30,29, vlSelfRef.pid_controller__DOT__i_current) 
                                                 + VL_EXTENDS_II(30,29, vlSelfRef.pid_controller__DOT__i_prod)));
-    vlSelfRef.pid_controller__DOT__unbounded_pid_sum 
-        = (VL_SHIFTRS_III(32,32,32, VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__p_prod), 7U) 
-           + (VL_SHIFTRS_III(32,32,32, VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__i_current), 7U) 
-              + VL_SHIFTRS_III(32,32,32, VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__d_prod), 7U)));
+    vlSelfRef.pid_controller__DOT__d_prod = (0x1fffffffU 
+                                             & (IData)(
+                                                       (0x00000003ffffffffULL 
+                                                        & VL_SHIFTRS_QQI(34,34,32, vlSelfRef.pid_controller__DOT__d_wide_prod, 5U))));
     vlSelfRef.pid_controller__DOT__accept_data = ((~ (IData)(vlSelfRef.pid_controller__DOT__busy)) 
                                                   & (IData)(vlSelfRef.pid_controller__DOT__data_valid_in));
     vlSelfRef.pid_controller__DOT__vel = (0x00001fffU 
                                           & (VL_EXTENDS_II(13,12, (IData)(vlSelfRef.pid_controller__DOT__des_state)) 
                                              - VL_EXTENDS_II(13,12, (IData)(vlSelfRef.pid_controller__DOT__inp_state))));
+    vlSelfRef.pid_controller__DOT__d_term = (0x1fffffffU 
+                                             & VL_SHIFTRS_III(29,29,32, vlSelfRef.pid_controller__DOT__d_prod, 7U));
+    vlSelfRef.pid_controller__DOT__unbounded_pid_sum 
+        = VL_SHIFTRS_III(32,32,32, (VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__p_prod) 
+                                    + (VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__i_current) 
+                                       + VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__d_prod))), 7U);
+    vlSelfRef.pid_controller__DOT__deriv_vel = (0x0007ffffU 
+                                                & (VL_EXTENDS_II(19,13, (IData)(vlSelfRef.pid_controller__DOT__vel)) 
+                                                   - 
+                                                   VL_EXTENDS_II(19,13, (IData)(vlSelfRef.pid_controller__DOT__vel_d))));
     vlSelfRef.pid_controller__DOT__i_clamp = ((VL_LTS_III(32, 0x000007ffU, vlSelfRef.pid_controller__DOT__unbounded_pid_sum) 
                                                & VL_LTS_III(32, 0U, 
                                                             VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__i_prod))) 
                                               | (VL_GTS_III(32, 0xfffff800U, vlSelfRef.pid_controller__DOT__unbounded_pid_sum) 
                                                  & VL_GTS_III(32, 0U, 
                                                               VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__i_prod))));
-    vlSelfRef.pid_controller__DOT__deriv_vel = (0x0007ffffU 
-                                                & (VL_EXTENDS_II(19,13, (IData)(vlSelfRef.pid_controller__DOT__vel)) 
-                                                   - 
-                                                   VL_EXTENDS_II(19,13, (IData)(vlSelfRef.pid_controller__DOT__vel_d))));
+    vlSelfRef.pid_controller__DOT__deriv_scaled = (0x000fffffU 
+                                                   & (VL_EXTENDS_II(20,19, vlSelfRef.pid_controller__DOT__deriv_vel) 
+                                                      << 5U));
     vlSelfRef.pid_controller__DOT__i_bounded = (0x1fffffffU 
                                                 & ((IData)(vlSelfRef.pid_controller__DOT__i_clamp)
                                                     ? vlSelfRef.pid_controller__DOT__i_current
@@ -196,16 +203,18 @@ void Vtop___024root___ico_sequent__TOP__0(Vtop___024root* vlSelf) {
                                                     (VL_GTS_III(30, 0x3fff99a7U, vlSelfRef.pid_controller__DOT__i_next)
                                                       ? 0x1fff99a7U
                                                       : vlSelfRef.pid_controller__DOT__i_next))));
-    vlSelfRef.pid_controller__DOT__deriv_scaled = (0x000fffffU 
-                                                   & (VL_EXTENDS_II(20,19, vlSelfRef.pid_controller__DOT__deriv_vel) 
-                                                      << 5U));
-    vlSelfRef.pid_controller__DOT__pid_sum = (VL_SHIFTRS_III(32,32,32, 
-                                                             VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__p_prod), 7U) 
-                                              + (VL_SHIFTRS_III(32,32,32, 
-                                                                VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__d_prod), 7U) 
-                                                 + 
-                                                 VL_SHIFTRS_III(32,32,32, 
-                                                                VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__i_bounded), 7U)));
+    vlSelfRef.pid_controller__DOT__deriv_vel_filt = 
+        (0x000fffffU & (vlSelfRef.pid_controller__DOT__deriv_vel_filt_d 
+                        + VL_SHIFTRS_III(20,20,32, 
+                                         (0x000fffffU 
+                                          & (vlSelfRef.pid_controller__DOT__deriv_scaled 
+                                             - vlSelfRef.pid_controller__DOT__deriv_vel_filt_d)), 3U)));
+    vlSelfRef.pid_controller__DOT__pid_sum = VL_SHIFTRS_III(32,32,32, 
+                                                            (VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__p_prod) 
+                                                             + 
+                                                             (VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__d_prod) 
+                                                              + 
+                                                              VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__i_bounded))), 7U);
     vlSelfRef.pid_controller__DOT__sat_hi_current = 
         VL_LTS_III(32, 0x000007ffU, vlSelfRef.pid_controller__DOT__pid_sum);
     vlSelfRef.pid_controller__DOT__sat_lo_current = 
@@ -231,100 +240,102 @@ void Vtop___024root___nba_sequent__TOP__0(Vtop___024root* vlSelf) {
     VL_DEBUG_IF(VL_DBG_MSGF("+    Vtop___024root___nba_sequent__TOP__0\n"); );
     Vtop__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
     auto& vlSelfRef = std::ref(*vlSelf).get();
-    // Locals
-    IData/*19:0*/ __Vdly__pid_controller__DOT__deriv_vel_filt;
-    __Vdly__pid_controller__DOT__deriv_vel_filt = 0;
     // Body
-    __Vdly__pid_controller__DOT__deriv_vel_filt = vlSelfRef.pid_controller__DOT__deriv_vel_filt;
+    vlSelfRef.pid_controller__DOT__busy = ((1U & (~ (IData)(vlSelfRef.pid_controller__DOT__rst))) 
+                                           && (IData)(vlSelfRef.pid_controller__DOT__accept_data));
     if (vlSelfRef.pid_controller__DOT__rst) {
-        __Vdly__pid_controller__DOT__deriv_vel_filt = 0U;
+        vlSelfRef.pid_controller__DOT__deriv_vel_filt_d = 0U;
+        vlSelfRef.pid_controller__DOT__vel_d = 0U;
         vlSelfRef.pid_controller__DOT__out_cmd = 0U;
         vlSelfRef.pid_controller__DOT__sat_hi = 0U;
         vlSelfRef.pid_controller__DOT__sat_lo = 0U;
-        vlSelfRef.pid_controller__DOT__vel_d = 0U;
-        vlSelfRef.pid_controller__DOT__d_prod = 0U;
+        vlSelfRef.pid_controller__DOT__d_wide_prod = 0ULL;
         vlSelfRef.pid_controller__DOT__p_prod = 0U;
         vlSelfRef.pid_controller__DOT__i_prod = 0U;
         vlSelfRef.pid_controller__DOT__i_current = 0U;
-    } else if (vlSelfRef.pid_controller__DOT__accept_data) {
-        __Vdly__pid_controller__DOT__deriv_vel_filt 
-            = (0x000fffffU & (vlSelfRef.pid_controller__DOT__deriv_vel_filt 
-                              + VL_SHIFTRS_III(20,20,32, 
-                                               (0x000fffffU 
-                                                & (vlSelfRef.pid_controller__DOT__deriv_scaled 
-                                                   - vlSelfRef.pid_controller__DOT__deriv_vel_filt)), 3U)));
-        if (VL_LTS_III(32, 0x000007ffU, vlSelfRef.pid_controller__DOT__pid_sum)) {
-            vlSelfRef.pid_controller__DOT__out_cmd = 0x000007ffU;
-            vlSelfRef.pid_controller__DOT__sat_hi = 1U;
-        } else {
-            vlSelfRef.pid_controller__DOT__out_cmd 
-                = (VL_GTS_III(32, 0xfffff800U, vlSelfRef.pid_controller__DOT__pid_sum)
-                    ? 0x00000800U : (0x00000fffU & vlSelfRef.pid_controller__DOT__pid_sum));
-            vlSelfRef.pid_controller__DOT__sat_hi = 0U;
-        }
-        vlSelfRef.pid_controller__DOT__sat_lo = (VL_GTES_III(32, 0x000007ffU, vlSelfRef.pid_controller__DOT__pid_sum) 
-                                                 && VL_GTS_III(32, 0xfffff800U, vlSelfRef.pid_controller__DOT__pid_sum));
-        vlSelfRef.pid_controller__DOT__vel_d = vlSelfRef.pid_controller__DOT__vel;
-        vlSelfRef.pid_controller__DOT__d_prod = (0x1fffffffU 
-                                                 & VL_MULS_III(32, 
-                                                               VL_SHIFTRS_III(32,32,32, 
-                                                                              ((IData)(0x00000010U) 
-                                                                               + 
-                                                                               VL_EXTENDS_II(32,20, vlSelfRef.pid_controller__DOT__deriv_vel_filt)), 5U), 
-                                                               VL_EXTENDS_II(32,16, (IData)(vlSelfRef.pid_controller__DOT__Kd))));
-        vlSelfRef.pid_controller__DOT__p_prod = (0x1fffffffU 
-                                                 & VL_MULS_III(29, 
-                                                               (0x1fffffffU 
-                                                                & VL_EXTENDS_II(29,13, (IData)(vlSelfRef.pid_controller__DOT__vel))), 
-                                                               (0x1fffffffU 
-                                                                & VL_EXTENDS_II(29,16, (IData)(vlSelfRef.pid_controller__DOT__Kp)))));
-        vlSelfRef.pid_controller__DOT__i_prod = (0x1fffffffU 
-                                                 & VL_MULS_III(29, 
-                                                               (0x1fffffffU 
-                                                                & VL_EXTENDS_II(29,13, (IData)(vlSelfRef.pid_controller__DOT__vel))), 
-                                                               (0x1fffffffU 
-                                                                & VL_EXTENDS_II(29,16, (IData)(vlSelfRef.pid_controller__DOT__Ki)))));
-        vlSelfRef.pid_controller__DOT__i_current = vlSelfRef.pid_controller__DOT__i_bounded;
-    }
-    if ((1U & (~ (IData)(vlSelfRef.pid_controller__DOT__rst)))) {
+    } else {
         if (vlSelfRef.pid_controller__DOT__accept_data) {
-            vlSelfRef.pid_controller__DOT__store_prods = 0U;
+            vlSelfRef.pid_controller__DOT__deriv_vel_filt_d 
+                = vlSelfRef.pid_controller__DOT__deriv_vel_filt;
+            vlSelfRef.pid_controller__DOT__vel_d = vlSelfRef.pid_controller__DOT__vel;
+            vlSelfRef.pid_controller__DOT__d_wide_prod 
+                = (0x00000003ffffffffULL & VL_MULS_QQQ(34, 
+                                                       (0x00000003ffffffffULL 
+                                                        & VL_EXTENDS_QI(34,20, vlSelfRef.pid_controller__DOT__deriv_vel_filt)), 
+                                                       (0x00000003ffffffffULL 
+                                                        & VL_EXTENDS_QI(34,16, (IData)(vlSelfRef.pid_controller__DOT__Kd)))));
+            vlSelfRef.pid_controller__DOT__p_prod = 
+                (0x1fffffffU & VL_MULS_III(29, (0x1fffffffU 
+                                                & VL_EXTENDS_II(29,13, (IData)(vlSelfRef.pid_controller__DOT__vel))), 
+                                           (0x1fffffffU 
+                                            & VL_EXTENDS_II(29,16, (IData)(vlSelfRef.pid_controller__DOT__Kp)))));
+            vlSelfRef.pid_controller__DOT__i_prod = 
+                (0x1fffffffU & VL_MULS_III(29, (0x1fffffffU 
+                                                & VL_EXTENDS_II(29,13, (IData)(vlSelfRef.pid_controller__DOT__vel))), 
+                                           (0x1fffffffU 
+                                            & VL_EXTENDS_II(29,16, (IData)(vlSelfRef.pid_controller__DOT__Ki)))));
+        }
+        if (vlSelfRef.pid_controller__DOT__update_out) {
+            if (VL_LTS_III(32, 0x000007ffU, vlSelfRef.pid_controller__DOT__pid_sum)) {
+                vlSelfRef.pid_controller__DOT__out_cmd = 0x000007ffU;
+                vlSelfRef.pid_controller__DOT__sat_hi = 1U;
+            } else {
+                vlSelfRef.pid_controller__DOT__out_cmd 
+                    = (VL_GTS_III(32, 0xfffff800U, vlSelfRef.pid_controller__DOT__pid_sum)
+                        ? 0x00000800U : (0x00000fffU 
+                                         & vlSelfRef.pid_controller__DOT__pid_sum));
+                vlSelfRef.pid_controller__DOT__sat_hi = 0U;
+            }
+            vlSelfRef.pid_controller__DOT__sat_lo = 
+                (VL_GTES_III(32, 0x000007ffU, vlSelfRef.pid_controller__DOT__pid_sum) 
+                 && VL_GTS_III(32, 0xfffff800U, vlSelfRef.pid_controller__DOT__pid_sum));
+            vlSelfRef.pid_controller__DOT__i_current 
+                = vlSelfRef.pid_controller__DOT__i_bounded;
         }
     }
     vlSelfRef.pid_controller__DOT__data_valid_out = 
         ((1U & (~ (IData)(vlSelfRef.pid_controller__DOT__rst))) 
-         && (IData)(vlSelfRef.pid_controller__DOT__accept_data));
-    vlSelfRef.pid_controller__DOT__busy = ((1U & (~ (IData)(vlSelfRef.pid_controller__DOT__rst))) 
-                                           && (IData)(vlSelfRef.pid_controller__DOT__accept_data));
-    vlSelfRef.pid_controller__DOT__deriv_vel_filt = __Vdly__pid_controller__DOT__deriv_vel_filt;
-    vlSelfRef.data_valid_out = vlSelfRef.pid_controller__DOT__data_valid_out;
+         && (IData)(vlSelfRef.pid_controller__DOT__update_out));
     vlSelfRef.busy = vlSelfRef.pid_controller__DOT__busy;
-    vlSelfRef.pid_controller__DOT__accept_data = ((~ (IData)(vlSelfRef.pid_controller__DOT__busy)) 
-                                                  & (IData)(vlSelfRef.pid_controller__DOT__data_valid_in));
-    vlSelfRef.out_cmd = vlSelfRef.pid_controller__DOT__out_cmd;
-    vlSelfRef.sat_hi = vlSelfRef.pid_controller__DOT__sat_hi;
-    vlSelfRef.sat_lo = vlSelfRef.pid_controller__DOT__sat_lo;
     vlSelfRef.pid_controller__DOT__deriv_vel = (0x0007ffffU 
                                                 & (VL_EXTENDS_II(19,13, (IData)(vlSelfRef.pid_controller__DOT__vel)) 
                                                    - 
                                                    VL_EXTENDS_II(19,13, (IData)(vlSelfRef.pid_controller__DOT__vel_d))));
-    vlSelfRef.pid_controller__DOT__d_term = (0x1fffffffU 
-                                             & VL_SHIFTRS_III(29,29,32, vlSelfRef.pid_controller__DOT__d_prod, 7U));
+    vlSelfRef.data_valid_out = vlSelfRef.pid_controller__DOT__data_valid_out;
+    vlSelfRef.out_cmd = vlSelfRef.pid_controller__DOT__out_cmd;
+    vlSelfRef.sat_hi = vlSelfRef.pid_controller__DOT__sat_hi;
+    vlSelfRef.sat_lo = vlSelfRef.pid_controller__DOT__sat_lo;
+    vlSelfRef.pid_controller__DOT__d_prod = (0x1fffffffU 
+                                             & (IData)(
+                                                       (0x00000003ffffffffULL 
+                                                        & VL_SHIFTRS_QQI(34,34,32, vlSelfRef.pid_controller__DOT__d_wide_prod, 5U))));
     vlSelfRef.pid_controller__DOT__p_term = (0x1fffffffU 
                                              & VL_SHIFTRS_III(29,29,32, vlSelfRef.pid_controller__DOT__p_prod, 7U));
     vlSelfRef.pid_controller__DOT__non_pos_i_prod = 
         (1U & (vlSelfRef.pid_controller__DOT__i_prod 
                >> 0x0000001cU));
+    vlSelfRef.pid_controller__DOT__update_out = ((~ (IData)(vlSelfRef.pid_controller__DOT__rst)) 
+                                                 & (IData)(vlSelfRef.pid_controller__DOT__accept_data));
     vlSelfRef.pid_controller__DOT__i_next = (0x3fffffffU 
                                              & (VL_EXTENDS_II(30,29, vlSelfRef.pid_controller__DOT__i_current) 
                                                 + VL_EXTENDS_II(30,29, vlSelfRef.pid_controller__DOT__i_prod)));
-    vlSelfRef.pid_controller__DOT__unbounded_pid_sum 
-        = (VL_SHIFTRS_III(32,32,32, VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__p_prod), 7U) 
-           + (VL_SHIFTRS_III(32,32,32, VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__i_current), 7U) 
-              + VL_SHIFTRS_III(32,32,32, VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__d_prod), 7U)));
     vlSelfRef.pid_controller__DOT__deriv_scaled = (0x000fffffU 
                                                    & (VL_EXTENDS_II(20,19, vlSelfRef.pid_controller__DOT__deriv_vel) 
                                                       << 5U));
+    vlSelfRef.pid_controller__DOT__d_term = (0x1fffffffU 
+                                             & VL_SHIFTRS_III(29,29,32, vlSelfRef.pid_controller__DOT__d_prod, 7U));
+    vlSelfRef.pid_controller__DOT__unbounded_pid_sum 
+        = VL_SHIFTRS_III(32,32,32, (VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__p_prod) 
+                                    + (VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__i_current) 
+                                       + VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__d_prod))), 7U);
+    vlSelfRef.pid_controller__DOT__accept_data = ((~ (IData)(vlSelfRef.pid_controller__DOT__busy)) 
+                                                  & (IData)(vlSelfRef.pid_controller__DOT__data_valid_in));
+    vlSelfRef.pid_controller__DOT__deriv_vel_filt = 
+        (0x000fffffU & (vlSelfRef.pid_controller__DOT__deriv_vel_filt_d 
+                        + VL_SHIFTRS_III(20,20,32, 
+                                         (0x000fffffU 
+                                          & (vlSelfRef.pid_controller__DOT__deriv_scaled 
+                                             - vlSelfRef.pid_controller__DOT__deriv_vel_filt_d)), 3U)));
     vlSelfRef.pid_controller__DOT__i_clamp = ((VL_LTS_III(32, 0x000007ffU, vlSelfRef.pid_controller__DOT__unbounded_pid_sum) 
                                                & VL_LTS_III(32, 0U, 
                                                             VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__i_prod))) 
@@ -341,13 +352,12 @@ void Vtop___024root___nba_sequent__TOP__0(Vtop___024root* vlSelf) {
                                                     (VL_GTS_III(30, 0x3fff99a7U, vlSelfRef.pid_controller__DOT__i_next)
                                                       ? 0x1fff99a7U
                                                       : vlSelfRef.pid_controller__DOT__i_next))));
-    vlSelfRef.pid_controller__DOT__pid_sum = (VL_SHIFTRS_III(32,32,32, 
-                                                             VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__p_prod), 7U) 
-                                              + (VL_SHIFTRS_III(32,32,32, 
-                                                                VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__d_prod), 7U) 
-                                                 + 
-                                                 VL_SHIFTRS_III(32,32,32, 
-                                                                VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__i_bounded), 7U)));
+    vlSelfRef.pid_controller__DOT__pid_sum = VL_SHIFTRS_III(32,32,32, 
+                                                            (VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__p_prod) 
+                                                             + 
+                                                             (VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__d_prod) 
+                                                              + 
+                                                              VL_EXTENDS_II(32,29, vlSelfRef.pid_controller__DOT__i_bounded))), 7U);
     vlSelfRef.pid_controller__DOT__sat_hi_current = 
         VL_LTS_III(32, 0x000007ffU, vlSelfRef.pid_controller__DOT__pid_sum);
     vlSelfRef.pid_controller__DOT__sat_lo_current = 

@@ -1,8 +1,8 @@
-Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------
-| Tool Version     : Vivado v.2025.2.1 (lin64) Build 6403652 Thu Mar 19 13:47:00 MDT 2026
-| Date             : Wed Nov 25 15:23:01 2026
-| Host             : biomech-z890maoruselitewifi7ice running 64-bit Ubuntu 24.04.4 LTS
+| Tool Version     : Vivado v.2024.1 (lin64) Build 5076996 Wed May 22 18:36:09 MDT 2024
+| Date             : Wed Nov 25 16:31:37 2026
+| Host             : eecs-digital-48 running 64-bit Ubuntu 24.04.3 LTS
 | Command          : report_power -file obj/post_route_power.rpt
 | Design           : top_level
 | Device           : xc7s50csga324-1
@@ -53,14 +53,14 @@ Table of Contents
 | On-Chip                 | Power (W) | Used     | Available | Utilization (%) |
 +-------------------------+-----------+----------+-----------+-----------------+
 | Clocks                  |     0.055 |        3 |       --- |             --- |
-| Slice Logic             |     0.165 |    34228 |       --- |             --- |
-|   LUT as Logic          |     0.135 |    12364 |     32600 |           37.93 |
+| Slice Logic             |     0.166 |    34230 |       --- |             --- |
+|   LUT as Logic          |     0.136 |    12369 |     32600 |           37.94 |
 |   CARRY4                |     0.018 |     2938 |      8150 |           36.05 |
 |   Register              |     0.012 |    17129 |     65200 |           26.27 |
 |   LUT as Shift Register |    <0.001 |       10 |      9600 |            0.10 |
 |   F7/F8 Muxes           |    <0.001 |        8 |     32600 |            0.02 |
 |   Others                |     0.000 |       60 |       --- |             --- |
-| Signals                 |     0.177 |    23126 |       --- |             --- |
+| Signals                 |     0.176 |    23125 |       --- |             --- |
 | DSPs                    |     0.014 |       16 |       120 |           13.33 |
 | I/O                     |     0.011 |       54 |       210 |           25.71 |
 | Static Power            |     0.073 |          |           |                 |
@@ -142,19 +142,19 @@ Table of Contents
 | Name                                 | Power (W) |
 +--------------------------------------+-----------+
 | top_level                            |     0.421 |
-|   full_hgen                          |     0.340 |
+|   full_hgen                          |     0.338 |
 |     gen_harmonics[0].nth_cordic      |     0.033 |
 |     gen_harmonics[1].nth_cordic      |     0.032 |
 |     gen_harmonics[2].nth_cordic      |     0.035 |
 |     gen_harmonics[3].nth_cordic      |     0.031 |
 |     gen_harmonics[4].nth_cordic      |     0.035 |
-|     gen_harmonics[5].nth_cordic      |     0.036 |
-|     gen_harmonics[6].nth_cordic      |     0.035 |
-|     gen_harmonics[7].nth_cordic      |     0.032 |
-|     gen_harmonics[8].nth_cordic      |     0.036 |
+|     gen_harmonics[5].nth_cordic      |     0.035 |
+|     gen_harmonics[6].nth_cordic      |     0.036 |
+|     gen_harmonics[7].nth_cordic      |     0.031 |
+|     gen_harmonics[8].nth_cordic      |     0.035 |
 |     gen_harmonics[9].nth_cordic      |     0.035 |
-|   signal_modulators[0].kth_modulator |     0.005 |
-|   signal_modulators[1].kth_modulator |     0.008 |
+|   signal_modulators[0].kth_modulator |     0.006 |
+|   signal_modulators[1].kth_modulator |     0.009 |
 |   signal_modulators[2].kth_modulator |     0.009 |
 |   signal_modulators[3].kth_modulator |     0.008 |
 |   signal_modulators[4].kth_modulator |     0.009 |

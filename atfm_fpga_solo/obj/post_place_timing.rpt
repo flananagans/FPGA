@@ -1,8 +1,8 @@
-Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
-| Tool Version : Vivado v.2025.2.1 (lin64) Build 6403652 Thu Mar 19 13:47:00 MDT 2026
-| Date         : Wed Nov 25 15:22:43 2026
-| Host         : biomech-z890maoruselitewifi7ice running 64-bit Ubuntu 24.04.4 LTS
+| Tool Version : Vivado v.2024.1 (lin64) Build 5076996 Wed May 22 18:36:09 MDT 2024
+| Date         : Wed Nov 25 16:30:56 2026
+| Host         : eecs-digital-48 running 64-bit Ubuntu 24.04.3 LTS
 | Command      : report_timing -file obj/post_place_timing.rpt
 | Design       : top_level
 | Device       : 7s50-csga324
@@ -12,20 +12,20 @@ Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanc
 
 Timing Report
 
-Slack (MET) :             1.626ns  (required time - arrival time)
-  Source:                 signal_modulators[5].kth_modulator/idx_reg[1]/C
+Slack (MET) :             1.889ns  (required time - arrival time)
+  Source:                 signal_modulators[2].kth_modulator/idx_reg[1]/C
                             (rising edge-triggered cell FDRE clocked by gclk  {rise@0.000ns fall@4.000ns period=10.000ns})
-  Destination:            signal_modulators[5].kth_modulator/prod_a_temp_reg/B[0]
+  Destination:            signal_modulators[2].kth_modulator/mac_cur0/B[0]
                             (rising edge-triggered cell DSP48E1 clocked by gclk  {rise@0.000ns fall@4.000ns period=10.000ns})
   Path Group:             gclk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (gclk rise@10.000ns - gclk rise@0.000ns)
-  Data Path Delay:        7.937ns  (logic 0.766ns (9.651%)  route 7.171ns (90.349%))
+  Data Path Delay:        7.780ns  (logic 0.704ns (9.049%)  route 7.076ns (90.951%))
   Logic Levels:           2  (LUT6=2)
-  Clock Path Skew:        0.049ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    5.031ns = ( 15.031 - 10.000 ) 
-    Source Clock Delay      (SCD):    5.244ns
-    Clock Pessimism Removal (CPR):    0.262ns
+  Clock Path Skew:        0.155ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    5.034ns = ( 15.034 - 10.000 ) 
+    Source Clock Delay      (SCD):    5.061ns
+    Clock Pessimism Removal (CPR):    0.182ns
   Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.071ns
     Total Input Jitter      (TIJ):    0.000ns
@@ -40,16 +40,16 @@ Slack (MET) :             1.626ns  (required time - arrival time)
     N15                  IBUF (Prop_ibuf_I_O)         1.440     1.440 r  clk_100mhz_IBUF_inst/O
                          net (fo=1, estimated)        1.972     3.412    clk_100mhz_IBUF
     BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.508 r  clk_100mhz_IBUF_BUFG_inst/O
-                         net (fo=17155, estimated)    1.736     5.244    signal_modulators[5].kth_modulator/clk_100mhz_IBUF_BUFG
-    SLICE_X8Y139         FDRE                                         r  signal_modulators[5].kth_modulator/idx_reg[1]/C
+                         net (fo=17155, estimated)    1.553     5.061    signal_modulators[2].kth_modulator/clk_100mhz_IBUF_BUFG
+    SLICE_X40Y99         FDRE                                         r  signal_modulators[2].kth_modulator/idx_reg[1]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X8Y139         FDRE (Prop_fdre_C_Q)         0.518     5.762 r  signal_modulators[5].kth_modulator/idx_reg[1]/Q
-                         net (fo=148, estimated)      3.320     9.082    signal_modulators[5].kth_modulator/idx_reg_n_0_[1]
-    SLICE_X55Y84         LUT6 (Prop_lut6_I2_O)        0.124     9.206 r  signal_modulators[5].kth_modulator/prod_a_temp_reg_i_73__3/O
-                         net (fo=1, estimated)        1.367    10.573    signal_modulators[5].kth_modulator/prod_a_temp_reg_i_73__3_n_0
-    SLICE_X43Y91         LUT6 (Prop_lut6_I3_O)        0.124    10.697 r  signal_modulators[5].kth_modulator/prod_a_temp_reg_i_19__4/O
-                         net (fo=1, estimated)        2.484    13.181    signal_modulators[5].kth_modulator/sin_reg[0]
-    DSP48_X0Y54          DSP48E1                                      r  signal_modulators[5].kth_modulator/prod_a_temp_reg/B[0]
+    SLICE_X40Y99         FDRE (Prop_fdre_C_Q)         0.456     5.517 r  signal_modulators[2].kth_modulator/idx_reg[1]/Q
+                         net (fo=150, estimated)      2.864     8.381    signal_modulators[2].kth_modulator/idx_reg_n_0_[1]
+    SLICE_X4Y136         LUT6 (Prop_lut6_I2_O)        0.124     8.505 r  signal_modulators[2].kth_modulator/mac_cur0_i_72__0/O
+                         net (fo=1, estimated)        1.995    10.500    signal_modulators[2].kth_modulator/mac_cur0_i_72__0_n_0
+    SLICE_X48Y145        LUT6 (Prop_lut6_I5_O)        0.124    10.624 r  signal_modulators[2].kth_modulator/mac_cur0_i_18__1/O
+                         net (fo=1, estimated)        2.217    12.841    signal_modulators[2].kth_modulator/cos_reg[0]
+    DSP48_X1Y41          DSP48E1                                      r  signal_modulators[2].kth_modulator/mac_cur0/B[0]
   -------------------------------------------------------------------    -------------------
 
                          (clock gclk rise edge)      10.000    10.000 r  
@@ -58,17 +58,17 @@ Slack (MET) :             1.626ns  (required time - arrival time)
     N15                  IBUF (Prop_ibuf_I_O)         1.370    11.370 r  clk_100mhz_IBUF_inst/O
                          net (fo=1, estimated)        1.873    13.244    clk_100mhz_IBUF
     BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091    13.335 r  clk_100mhz_IBUF_BUFG_inst/O
-                         net (fo=17155, estimated)    1.697    15.031    signal_modulators[5].kth_modulator/clk_100mhz_IBUF_BUFG
-    DSP48_X0Y54          DSP48E1                                      r  signal_modulators[5].kth_modulator/prod_a_temp_reg/CLK
-                         clock pessimism              0.262    15.293    
-                         clock uncertainty           -0.035    15.257    
-    DSP48_X0Y54          DSP48E1 (Setup_dsp48e1_CLK_B[0])
-                                                     -0.450    14.807    signal_modulators[5].kth_modulator/prod_a_temp_reg
+                         net (fo=17155, estimated)    1.700    15.034    signal_modulators[2].kth_modulator/clk_100mhz_IBUF_BUFG
+    DSP48_X1Y41          DSP48E1                                      r  signal_modulators[2].kth_modulator/mac_cur0/CLK
+                         clock pessimism              0.182    15.216    
+                         clock uncertainty           -0.035    15.180    
+    DSP48_X1Y41          DSP48E1 (Setup_dsp48e1_CLK_B[0])
+                                                     -0.450    14.730    signal_modulators[2].kth_modulator/mac_cur0
   -------------------------------------------------------------------
-                         required time                         14.807    
-                         arrival time                         -13.181    
+                         required time                         14.730    
+                         arrival time                         -12.841    
   -------------------------------------------------------------------
-                         slack                                  1.626    
+                         slack                                  1.889    
 
 
 

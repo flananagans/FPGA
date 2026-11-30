@@ -1,0 +1,12 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1795913713" />
+    <testcase name="test_port_widths" classname="test_fxp" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_fxp.py" lineno="540" time="0.0002758502960205078" sim_time_ns="0.001" ratio_time="3.6251547104580815" />
+    <testcase name="test_input_corners" classname="test_fxp" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_fxp.py" lineno="550" time="0.39180803298950195" sim_time_ns="1225.001" ratio_time="3126.533651322107" />
+    <testcase name="test_z_boundaries" classname="test_fxp" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_fxp.py" lineno="556" time="0.33498215675354004" sim_time_ns="428.001" ratio_time="1277.6829791411776" />
+    <testcase name="test_random" classname="test_fxp" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_fxp.py" lineno="562" time="0.5738589763641357" sim_time_ns="4000.001" ratio_time="6970.355374317339" />
+    <testcase name="test_exhaustive" classname="test_fxp" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_fxp.py" lineno="568" time="0" sim_time_ns="0" ratio_time="nan">
+      <skipped />
+    </testcase>
+  </testsuite>
+</testsuites>

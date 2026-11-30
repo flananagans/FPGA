@@ -395,7 +395,7 @@ module top_level
             for (int k = 0; k < MAX_HARMONIC; k++) begin
                 //-1 = 18'sd131072, 1 = 18'sd131071
                 a_test_vals[0][k] <= 0; // sin coeffs = -1
-                b_test_vals[0][k] <= -18'sd131072; //cos coeffs = -1
+                b_test_vals[0][k] <= 18'sd131071; //cos coeffs = -1
                 for (int m = 1; m < NUM_MODULATORS; m++) begin// different test coefficients for each signal so that vivado doesn't synth away
                     a_test_vals[m][k] <= (a_test_vals[m][k] + (k + 1 + m));
                     b_test_vals[m][k] <= b_test_vals[m][k] + (2*k + 1 + 3*m);
@@ -471,6 +471,7 @@ module top_level
                 .sin_harmonics(sin_reg),
                 .modulator_sum_out(mod_sum_out_arr[i]),
                 .data_valid_out(mod_val_out_arr[i]),
+                .overflow_err(),
                 .busy(mod_busy_arr[i])
             );
         end

@@ -1,0 +1,126 @@
+`default_nettype none
+module widrow_hoff_coeff_gen #(
+    parameter int MAX_HARMONIC         = 10,
+    parameter int DATA_WIDTH           = 16,    // err, sin, cos, an/bn: signed Q1.(DATA_WIDTH-1)
+    parameter int MU_FRAC              = 20,    // mu, leakage: signed, F = MU_FRAC, must be >= 0
+    parameter int W_WIDTH              = 32,    // internal weights: signed Q4.28
+    parameter int W_FRAC               = 28,
+    parameter int LEARNING_RATE_PERIOD = 25000  // 100MHz/4kHz
+) (
+    input  wire clk,
+    input  wire rst,
+    input  wire data_valid_in,                  // unused
+    input  wire [DATA_WIDTH-1:0] angle,         // unused
+    input  wire signed [DATA_WIDTH-1:0] mu,
+    input  wire signed [DATA_WIDTH-1:0] leakage,
+    input  wire signed [DATA_WIDTH-1:0] resid_pos_err,
+    input  logic signed [DATA_WIDTH-1:0] sin_arr_in [MAX_HARMONIC-1:0],
+    input  logic signed [DATA_WIDTH-1:0] cos_arr_in [MAX_HARMONIC-1:0],  // [i] = cos((i+1)*angle)
+    output logic signed [DATA_WIDTH-1:0] an_out [MAX_HARMONIC-1:0],
+    output logic signed [DATA_WIDTH-1:0] bn_out [MAX_HARMONIC-1:0],
+    output logic data_valid_out
+);
+    // ---- formats ----
+    localparam int DATA_FRAC = DATA_WIDTH - 1;
+    localparam int U_W  = 3*DATA_WIDTH;                    // mu*err*ref  F = MU_FRAC + 2*DATA_FRAC
+    localparam int U_SH = MU_FRAC + 2*DATA_FRAC - W_FRAC;  //   -> F = W_FRAC   (22 by default)
+    localparam int L_W  = DATA_WIDTH + W_WIDTH;            // leak*w      F = MU_FRAC + W_FRAC
+    localparam int L_SH = MU_FRAC;                         //   -> F = W_FRAC   (20)
+    localparam int S_W  = W_WIDTH + 2;                     // sum, 2 guard bits
+    localparam int O_SH = W_FRAC - DATA_FRAC;              // weight -> output (13)
+    // all three shifts must be > 0
+
+    localparam logic signed [U_W-1:0]   U_RND = U_W'(1) <<< (U_SH-1);   // 0.5 LSB after shift
+    localparam logic signed [L_W-1:0]   L_RND = L_W'(1) <<< (L_SH-1);
+    localparam logic signed [W_WIDTH:0] O_RND = (W_WIDTH+1)'(1) <<< (O_SH-1);
+    localparam logic signed [S_W-1:0]   W_MAX =  (S_W'(1) <<< (W_WIDTH-1)) - 1;
+    localparam logic signed [S_W-1:0]   W_MIN = -(S_W'(1) <<< (W_WIDTH-1));
+    localparam logic signed [W_WIDTH:0] O_MAX =  ((W_WIDTH+1)'(1) <<< DATA_FRAC) - 1;
+    localparam logic signed [W_WIDTH:0] O_MIN = -((W_WIDTH+1)'(1) <<< DATA_FRAC);
+
+    function automatic logic signed [W_WIDTH-1:0] sat_w(input logic signed [S_W-1:0] x);
+        return (x > W_MAX) ? W_MAX[W_WIDTH-1:0] : (x < W_MIN) ? W_MIN[W_WIDTH-1:0] : x[W_WIDTH-1:0];
+    endfunction
+
+    function automatic logic signed [DATA_WIDTH-1:0] to_out(input logic signed [W_WIDTH-1:0] w);
+        logic signed [W_WIDTH:0] r;
+        r = ((W_WIDTH+1)'(w) + O_RND) >>> O_SH;   // round half up to F = DATA_FRAC
+        return (r > O_MAX) ? O_MAX[DATA_WIDTH-1:0] : (r < O_MIN) ? O_MIN[DATA_WIDTH-1:0] : r[DATA_WIDTH-1:0];
+    endfunction
+
+    // ---- state ----
+    logic [$clog2(LEARNING_RATE_PERIOD)-1:0] learn_rate_ctr;
+    logic [$clog2(MAX_HARMONIC+1)-1:0]       harmonic_ctr;
+    logic signed [W_WIDTH-1:0] a_w [MAX_HARMONIC-1:0];
+    logic signed [W_WIDTH-1:0] b_w [MAX_HARMONIC-1:0];
+
+    typedef enum logic [1:0] {IDLE, UPDATE, DONE} state_t;
+    state_t wid_hoff_state;
+
+    // ---- MAC: w - leak*w + mu*err*ref ----
+    logic signed [U_W-1:0] ua, ub;
+    logic signed [L_W-1:0] la, lb;
+    logic signed [S_W-1:0] a_sum, b_sum;
+
+    always_comb begin
+        // all operands signed; evaluated at LHS width -> exact full products
+        ua = mu * resid_pos_err * sin_arr_in[harmonic_ctr];
+        ub = mu * resid_pos_err * cos_arr_in[harmonic_ctr];
+        la = leakage * a_w[harmonic_ctr];
+        lb = leakage * b_w[harmonic_ctr];
+        // align to F = W_FRAC (round), then add with guard bits.
+        // Narrowing casts are safe: shifted terms are far smaller than S_W.
+        a_sum = S_W'(a_w[harmonic_ctr]) - S_W'((la + L_RND) >>> L_SH) + S_W'((ua + U_RND) >>> U_SH);
+        b_sum = S_W'(b_w[harmonic_ctr]) - S_W'((lb + L_RND) >>> L_SH) + S_W'((ub + U_RND) >>> U_SH);
+    end
+
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            a_w            <= 0;
+            b_w            <= 0;
+            an_out         <= 0;
+            bn_out         <= 0;
+            data_valid_out <= 1'b0;
+            learn_rate_ctr <= '0;
+            harmonic_ctr   <= '0;
+            wid_hoff_state <= IDLE;
+        end else begin
+            case (wid_hoff_state)
+                IDLE: begin
+                    data_valid_out <= 1'b0;
+                    if (learn_rate_ctr == LEARNING_RATE_PERIOD - 1) begin
+                        learn_rate_ctr <= '0;
+                        wid_hoff_state <= UPDATE;
+                    end
+                    else learn_rate_ctr <= learn_rate_ctr + 1;
+                end
+
+                UPDATE: begin
+                    learn_rate_ctr <= learn_rate_ctr + 1;
+                    if (harmonic_ctr <= MAX_HARMONIC - 1) begin
+                        a_w[harmonic_ctr] <= sat_w(a_sum);
+                        b_w[harmonic_ctr] <= sat_w(b_sum);
+                        harmonic_ctr <= harmonic_ctr + 1;
+                    end
+                    else begin
+                        harmonic_ctr   <= '0;
+                        wid_hoff_state <= DONE;
+                    end
+                end
+
+                DONE: begin
+                    learn_rate_ctr <= learn_rate_ctr + 1;
+                    for (int i = 0; i < MAX_HARMONIC; i++) begin
+                        an_out[i] <= to_out(a_w[i]);
+                        bn_out[i] <= to_out(b_w[i]);
+                    end
+                    data_valid_out <= 1'b1;
+                    wid_hoff_state <= IDLE;
+                end
+
+                default: wid_hoff_state <= IDLE;
+            endcase
+        end
+    end
+endmodule
+`default_nettype wire

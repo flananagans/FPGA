@@ -1,0 +1,1 @@
+{"name": "mul_q1.6xq3.4_to_q4.6_exh", "tag": "exhaustive", "format": "Q1.6 x Q3.4 -> Q4.6", "iz": 4, "need": 4, "obs": 4, "n": 16384, "ovf": 0, "flag": 0, "undet": 0, "false": 0, "mism": 0, "tmax": 0.9375, "tmean": -0.40625, "wmax": 0.0, "result": "pass"}

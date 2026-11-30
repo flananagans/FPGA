@@ -1,5 +1,7 @@
-TODO 11/25 
-MAJOR - need to fix modulator output sum bitwidth problem --> currently getting truncated, 
+UPDATES 11/28:
+
+TODO 11/25
+MAJOR - need to fix modulator output sum bitwidth problem --> currently getting truncated,
 need additional 9 bits at least - look at gemini chat
 will have to redo serial monitor stuff + plots
 CHANGE IN BOTH SV and TB needed !!!
@@ -75,5 +77,71 @@ Widrow Hoff -> an, bn (scaled down to [-1, 1]) -> will divide by largest harmoni
 input test vector that is sine wave  of one of the harmonics
 input sine/cosine is in line with freq of error term so should primarily affect coeff assoc w that freq
 should identify the sinusoide in terms of amp and phase
-if i have phase shifted input sine wave, i want to see that the final an and bn values eventually reach some value and when i remodulate with them, they match the input test sine wave
+if i have phase shifted input sine wave,
+i want to see that the final an and bn values eventually reach some value and
+when i remodulate with them, they match the input test sine wave
 velocity filter
+
+#######################################################################################
+
+NOTES OCT:
+PWM update loop -> 50 kHz
+
+updates to trajectory
+(.., .) theta_m updates << 50 kHz
+cogging -> a,b set
+baseline cogging compensation
+pid -> calculated -> 2.5kHz (updates less frequency bc Tadapt makes changes)
+every other type of disturbance
+also tries to compensate at theta_electrical
+problem is can inject other freq into system
+like a resonator, may osciallte at different frequencies that your Gains are dependent on
+at theta_e’s
+t_mdes -> constant
+t_adapt -> a,b set (uses harmonics)
+unmodeled parts of T_cogging (if t_cog changes over time)
+dep on ferrite armatures interact with magnetic fields of magnets
+temp affects res of motor
+disturbances from motor due to changing motor properties
+motor properties may change after motor “break-in”
+still a function of the theta_electrical, so can still use harmonics
+much slower control rate (e.g. once per second or 30 min) than Tpid
+will be smoother at administering control compared to Tpid
+built in LPF
+sampling at a slow enough learning rate (dictated by Widrow Hoff?)
+slower than how fast the trajectory values are updating
+updating coefficients (a,b) at slower rate but the harmonics (theta_e) is still at the 50kHz pwm/enco meas cycle
+T_adapt = a*sin(theta_e) + b*cos(theta_e) + ...
+
+D part of PID -> super affected by and amplifies noise, = Kd * d(theta_des - theta_e)/dt
+want dt to be larger (so that deriv part is less affected by this noise)
+tracking angular errors over larger time
+iq can be constant (or like changing its coefficients much more slowly at 2.5kHz compared to ia and ib since ia and ib are also function of theta_e which changes at 50kHz)
+
+Kt - also have a,b set
+empirical -> run FFT to get a,b coeffs
+run thru modulator block to get Kt,a , Kt,b
+
+
+//// 1. Compute reference vectors and current estimate
+    // for (int j = 0; j < WH_NUM_HARMONICS; j++) {
+    //     float angle = wh_harmonics[j] * pos_rad;
+
+    //     wh_reference[2*j]     = cosf(angle);
+    //     wh_reference[2*j + 1] = sinf(angle);
+
+    //     estimated_cogging += (wh_weights[2*j] * wh_reference[2*j]) +
+    //                          (wh_weights[2*j + 1] * wh_reference[2*j + 1]);
+    // }
+    cos_arr
+
+    // // 2. Compute residual (Actual effort needed minus what we estimated)
+    // // float residual = raw_pid_effort - estimated_cogging; should be:
+    // float position_error;
+
+    // // 3. LMS Weight Update (Static Mu + Leakage)
+    // float mu = 0.002f;        // Tuning parameter: Learning rate
+    // float leakage = 0.0001f;  // Tuning parameter: Prevents weight drift
+
+    // for (int k = 0; k < WH_NUM_HARMONICS * 2; k++) {
+    //     wh_weights[k] = ((1.0f - leakage) * wh_weights[k]) + (mu * position_error * wh_reference[k]);

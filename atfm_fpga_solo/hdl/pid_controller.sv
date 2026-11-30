@@ -22,7 +22,7 @@ module pid_controller #(
     output logic busy
 );
     //ref
-    logic accept_data, store_prods;
+    logic accept_data, update_out;
     assign accept_data = data_valid_in && !busy;
 
     // 1. Calculate error = velocity
@@ -35,43 +35,43 @@ module pid_controller #(
     logic signed [SIG_DATA_WIDTH + 1 + DERIV_FRAC_BITS: 0] deriv_vel; // need extra bit to do vel[n] - vel[n-1] = vel - vel_d
     assign deriv_vel = vel - vel_d;
 
-    logic signed [SIG_DATA_WIDTH + 2 + DERIV_FRAC_BITS: 0] deriv_scaled, deriv_vel_filt; // running sum of vel_filt + A*(vel - vel_filt)
+    logic signed [SIG_DATA_WIDTH + 2 + DERIV_FRAC_BITS: 0] deriv_scaled, deriv_vel_filt, deriv_vel_filt_d; // running sum of vel_filt + A*(vel - vel_filt)
     assign deriv_scaled = deriv_vel <<< DERIV_FRAC_BITS;
 
+    assign deriv_vel_filt = deriv_vel_filt_d + ( (deriv_scaled - deriv_vel_filt_d) >>> ALPHA_DIV_FACTOR );
 
     always_ff @(posedge clk) begin
         if (rst) begin
-            // smoothed_vel  <= '0;
             vel_d               <= '0;
-            deriv_vel_filt      <= '0;
-            // store_prods         <= 1'b0;
+            deriv_vel_filt_d      <= '0;
         end else if (accept_data) begin
             //LPF filtering
-            deriv_vel_filt <= deriv_vel_filt + ( (deriv_scaled - deriv_vel_filt) >>> ALPHA_DIV_FACTOR ) ; //
-            // d_prod <= (deriv_vel_filt + (1 <<< (DERIV_FRAC_BITS-1)));
+            deriv_vel_filt_d <= deriv_vel_filt; //
             vel_d <= vel;               //prev error
-            // store_prods <= 1'b1; // kinda FSM flag telling it to store PID products
+            // d_prod <= (deriv_vel_filt + (1 <<< (DERIV_FRAC_BITS-1)));
         end
-        // else store_prods <= 1'b0;
     end
 
+
     // 2. Calculate P, I, D products
-    localparam int PROD_WIDTH = SIG_DATA_WIDTH + 1 + GAIN_DATA_WIDTH;    // widest product (48 bits)
+    localparam int PROD_WIDTH = SIG_DATA_WIDTH + 1 + GAIN_DATA_WIDTH;    // widest product (29 bits)
     logic signed [PROD_WIDTH - 1:0] p_prod, i_prod, d_prod;
+    logic signed [PROD_WIDTH + DERIV_FRAC_BITS - 1:0] d_wide_prod;
+    assign d_prod = d_wide_prod >>> DERIV_FRAC_BITS;
 
     always_ff @(posedge clk) begin
         if (rst) begin
             p_prod <= '0;
             i_prod <= '0;
-            d_prod <= '0;
+            d_wide_prod <= '0;
+            // d_prod <= '0;
             busy <= 1'b0;
         end else if (accept_data) begin
             busy <= 1'b1;
             p_prod <= vel  * Kp;
-            i_prod <= vel  * Ki; // do i need smoothed error for integrator
+            i_prod <= vel  * Ki; // do i need smoothed error for integrator - no
             // d_prod <= (deriv_vel_filt >>> DERIV_FRAC_BITS) * Kd;
-            d_prod <= ((deriv_vel_filt + (1 <<< (DERIV_FRAC_BITS-1))) >>> DERIV_FRAC_BITS) * Kd; //need to understand
-            store_prods <= 1'b0; //TODO: all the seq logic below needs to be guarded by an intermediary valid signal
+            d_wide_prod <= deriv_vel_filt * Kd; //need to understand
         end else busy <= 1'b0;
     end
 
@@ -94,8 +94,9 @@ module pid_controller #(
     assign i_next = (PROD_WIDTH+1)'(i_current) + (PROD_WIDTH+1)'(i_prod); //used below; casting to higher bitwidth for signed addn
 
     logic signed [PROD_WIDTH+2:0] pid_sum, unbounded_pid_sum; //room for two additions
-    // TRUE output:
-    assign unbounded_pid_sum = (p_prod >>> FRAC_WIDTH) + (i_current >>> FRAC_WIDTH) + (d_prod >>> FRAC_WIDTH);
+    // TRUE output: (uses i_current), adding then shifting to minimize error
+    assign unbounded_pid_sum = ((PROD_WIDTH+3)'(p_prod) + (PROD_WIDTH+3)'(i_current) + (PROD_WIDTH+3)'(d_prod)) >>> FRAC_WIDTH;
+    // assign unbounded_pid_sum = (p_prod >>> FRAC_WIDTH) + (i_current >>> FRAC_WIDTH) + (d_prod >>> FRAC_WIDTH);
 
     logic non_pos_i_prod, i_clamp;
     assign non_pos_i_prod = i_prod[PROD_WIDTH - 1]; //error_sign
@@ -117,11 +118,16 @@ module pid_controller #(
         else if (i_next < I_MIN)   i_bounded = I_MIN;
         else                       i_bounded = i_next[PROD_WIDTH-1:0];
     end
-
-    assign pid_sum = (p_prod >>> FRAC_WIDTH) + (i_bounded >>> FRAC_WIDTH) + (d_prod >>> FRAC_WIDTH);
+    //uses i_bounded, adding then shifting to minimize error
+    assign pid_sum = ((PROD_WIDTH+3)'(p_prod) + (PROD_WIDTH+3)'(i_bounded) + (PROD_WIDTH+3)'(d_prod)) >>> FRAC_WIDTH;
+    // assign pid_sum = (p_prod >>> FRAC_WIDTH) + (i_bounded >>> FRAC_WIDTH) + (d_prod >>> FRAC_WIDTH);
     assign p_term = p_prod >>> FRAC_WIDTH; //for probing
     assign d_term = d_prod >>> FRAC_WIDTH; //for probing
 
+     always_ff @(posedge clk) begin
+        if (rst)    update_out <= 1'b0;
+        else        update_out <= accept_data; // signal to output out_cmd on the next clk cycle (rather than next sample)
+    end
 
     // 4. Calculate P + I + D sum, output clamp
 
@@ -133,7 +139,7 @@ module pid_controller #(
             sat_hi <= 1'b0;
             sat_lo <= 1'b0;
             data_valid_out <= 1'b0;
-        end else if (accept_data) begin
+        end else if (update_out) begin
             i_current <= i_bounded;
 
             data_valid_out <= 1'b1;

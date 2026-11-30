@@ -1,0 +1,1 @@
+{"name": "add_q4.12_q1.7_to_q5.3", "tag": "z_boundary", "format": "Q4.12 + Q1.7 -> Q5.3", "iz": 5, "need": 5, "obs": 0, "n": 237, "ovf": 0, "flag": 0, "undet": 0, "false": 0, "mism": 0, "tmax": 0.998046875, "tmean": -0.6020816851265823, "wmax": 0.0, "result": "pass"}

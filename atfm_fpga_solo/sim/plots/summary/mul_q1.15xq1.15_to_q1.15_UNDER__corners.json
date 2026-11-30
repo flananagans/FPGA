@@ -1,0 +1,1 @@
+{"name": "mul_q1.15xq1.15_to_q1.15_UNDER", "tag": "corners", "format": "Q1.15 x Q1.15 -> Q1.15", "iz": 1, "need": 2, "obs": 2, "n": 1225, "ovf": 1, "flag": 1, "undet": 0, "false": 0, "mism": 0, "tmax": 0.999969482421875, "tmean": -0.4166668910606235, "wmax": 2.0, "result": "pass"}

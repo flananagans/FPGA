@@ -49,26 +49,28 @@ void Vtop___024root__trace_chg_0_sub_0(Vtop___024root* vlSelf, VerilatedVcd::Buf
     bufp->chgBit(oldp+24,(vlSelfRef.pid_controller__DOT__data_valid_out));
     bufp->chgBit(oldp+25,(vlSelfRef.pid_controller__DOT__busy));
     bufp->chgBit(oldp+26,(vlSelfRef.pid_controller__DOT__accept_data));
-    bufp->chgBit(oldp+27,(vlSelfRef.pid_controller__DOT__store_prods));
+    bufp->chgBit(oldp+27,(vlSelfRef.pid_controller__DOT__update_out));
     bufp->chgSData(oldp+28,(vlSelfRef.pid_controller__DOT__vel),13);
     bufp->chgSData(oldp+29,(vlSelfRef.pid_controller__DOT__vel_d),13);
     bufp->chgIData(oldp+30,(vlSelfRef.pid_controller__DOT__deriv_vel),19);
     bufp->chgIData(oldp+31,(vlSelfRef.pid_controller__DOT__deriv_scaled),20);
     bufp->chgIData(oldp+32,(vlSelfRef.pid_controller__DOT__deriv_vel_filt),20);
-    bufp->chgIData(oldp+33,(vlSelfRef.pid_controller__DOT__p_prod),29);
-    bufp->chgIData(oldp+34,(vlSelfRef.pid_controller__DOT__i_prod),29);
-    bufp->chgIData(oldp+35,(vlSelfRef.pid_controller__DOT__d_prod),29);
-    bufp->chgIData(oldp+36,(vlSelfRef.pid_controller__DOT__p_term),29);
-    bufp->chgIData(oldp+37,(vlSelfRef.pid_controller__DOT__d_term),29);
-    bufp->chgIData(oldp+38,(vlSelfRef.pid_controller__DOT__i_next),30);
-    bufp->chgIData(oldp+39,(vlSelfRef.pid_controller__DOT__i_current),29);
-    bufp->chgIData(oldp+40,(vlSelfRef.pid_controller__DOT__pid_sum),32);
-    bufp->chgIData(oldp+41,(vlSelfRef.pid_controller__DOT__unbounded_pid_sum),32);
-    bufp->chgBit(oldp+42,(vlSelfRef.pid_controller__DOT__non_pos_i_prod));
-    bufp->chgBit(oldp+43,(vlSelfRef.pid_controller__DOT__i_clamp));
-    bufp->chgBit(oldp+44,(vlSelfRef.pid_controller__DOT__sat_hi_current));
-    bufp->chgBit(oldp+45,(vlSelfRef.pid_controller__DOT__sat_lo_current));
-    bufp->chgIData(oldp+46,(vlSelfRef.pid_controller__DOT__i_bounded),29);
+    bufp->chgIData(oldp+33,(vlSelfRef.pid_controller__DOT__deriv_vel_filt_d),20);
+    bufp->chgIData(oldp+34,(vlSelfRef.pid_controller__DOT__p_prod),29);
+    bufp->chgIData(oldp+35,(vlSelfRef.pid_controller__DOT__i_prod),29);
+    bufp->chgIData(oldp+36,(vlSelfRef.pid_controller__DOT__d_prod),29);
+    bufp->chgQData(oldp+37,(vlSelfRef.pid_controller__DOT__d_wide_prod),34);
+    bufp->chgIData(oldp+39,(vlSelfRef.pid_controller__DOT__p_term),29);
+    bufp->chgIData(oldp+40,(vlSelfRef.pid_controller__DOT__d_term),29);
+    bufp->chgIData(oldp+41,(vlSelfRef.pid_controller__DOT__i_next),30);
+    bufp->chgIData(oldp+42,(vlSelfRef.pid_controller__DOT__i_current),29);
+    bufp->chgIData(oldp+43,(vlSelfRef.pid_controller__DOT__pid_sum),32);
+    bufp->chgIData(oldp+44,(vlSelfRef.pid_controller__DOT__unbounded_pid_sum),32);
+    bufp->chgBit(oldp+45,(vlSelfRef.pid_controller__DOT__non_pos_i_prod));
+    bufp->chgBit(oldp+46,(vlSelfRef.pid_controller__DOT__i_clamp));
+    bufp->chgBit(oldp+47,(vlSelfRef.pid_controller__DOT__sat_hi_current));
+    bufp->chgBit(oldp+48,(vlSelfRef.pid_controller__DOT__sat_lo_current));
+    bufp->chgIData(oldp+49,(vlSelfRef.pid_controller__DOT__i_bounded),29);
 }
 
 void Vtop___024root__trace_cleanup(void* voidSelf, VerilatedVcd* /*unused*/) {
