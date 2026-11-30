@@ -14,10 +14,10 @@ module widrow_hoff_coeff_gen #(
     input  wire signed [DATA_WIDTH-1:0] mu,
     input  wire signed [DATA_WIDTH-1:0] leakage,
     input  wire signed [DATA_WIDTH-1:0] resid_pos_err,
-    input  logic signed [DATA_WIDTH-1:0] sin_arr_in [MAX_HARMONIC-1:0],
-    input  logic signed [DATA_WIDTH-1:0] cos_arr_in [MAX_HARMONIC-1:0],  // [i] = cos((i+1)*angle)
-    output logic signed [DATA_WIDTH-1:0] an_out [MAX_HARMONIC-1:0],
-    output logic signed [DATA_WIDTH-1:0] bn_out [MAX_HARMONIC-1:0],
+    input  wire signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] sin_arr_in,
+    input  wire signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] cos_arr_in,  // [i] = cos((i+1)*angle)
+    output logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] an_out,
+    output logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] bn_out,
     output logic data_valid_out
 );
     // ---- formats ----
@@ -51,8 +51,8 @@ module widrow_hoff_coeff_gen #(
     // ---- state ----
     logic [$clog2(LEARNING_RATE_PERIOD)-1:0] learn_rate_ctr;
     logic [$clog2(MAX_HARMONIC+1)-1:0]       harmonic_ctr;
-    logic signed [W_WIDTH-1:0] a_w [MAX_HARMONIC-1:0];
-    logic signed [W_WIDTH-1:0] b_w [MAX_HARMONIC-1:0];
+    logic signed [MAX_HARMONIC-1:0] [W_WIDTH-1:0] a_w;
+    logic signed [MAX_HARMONIC-1:0] [W_WIDTH-1:0] b_w;
 
     typedef enum logic [1:0] {IDLE, UPDATE, DONE} state_t;
     state_t wid_hoff_state;

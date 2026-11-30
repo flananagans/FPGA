@@ -7,10 +7,10 @@ module modulator
     input wire          clk,
     input wire          rst,
     input wire          data_valid_in,
-    input wire signed [DATA_WIDTH-1:0] a_values [MAX_HARMONIC-1:0],
-    input wire signed [DATA_WIDTH-1:0] b_values [MAX_HARMONIC-1:0],
-    input wire signed [DATA_WIDTH-1:0] sin_harmonics [MAX_HARMONIC-1:0],
-    input wire signed [DATA_WIDTH-1:0] cos_harmonics [MAX_HARMONIC-1:0],
+    input wire signed [MAX_HARMONIC-1:0][DATA_WIDTH-1:0] a_values,
+    input wire signed [MAX_HARMONIC-1:0][DATA_WIDTH-1:0] b_values,
+    input wire signed [MAX_HARMONIC-1:0][DATA_WIDTH-1:0] sin_harmonics,
+    input wire signed [MAX_HARMONIC-1:0][DATA_WIDTH-1:0] cos_harmonics,
     output logic signed [DATA_WIDTH-1:0] modulator_sum_out,
     output logic data_valid_out,
     output logic overflow_err,
@@ -21,11 +21,11 @@ module modulator
     // = (CORDIC_NUM_ITER + 1) + 1 (storing after hgen_valid_out) + MAX_HARMONIC
 
     localparam MAC_WIDTH = 2*DATA_WIDTH + $clog2(2*MAX_HARMONIC);
-    logic signed [DATA_WIDTH-1:0] a_reg [MAX_HARMONIC-1:0];
-    logic signed [DATA_WIDTH-1:0] b_reg [MAX_HARMONIC-1:0];
+    logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] a_reg;
+    logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] b_reg;
 
-    logic signed [DATA_WIDTH-1:0] sin_reg [MAX_HARMONIC-1:0]; // Output sine.
-    logic signed [DATA_WIDTH-1:0] cos_reg [MAX_HARMONIC-1:0]; // Output cosine for [1, MAX_HARMONIC]
+    logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] sin_reg; // Output sine.
+    logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] cos_reg; // Output cosine for [1, MAX_HARMONIC]
     // logic mult_acc_active;
 
     localparam LOAD_MAC_DELAY = 2;
@@ -48,7 +48,7 @@ module modulator
     fixed_pt_resize #(
         .WIDTH_X(MAC_WIDTH), .FRAC_WIDTH_X(PROD_FRAC),
         .WIDTH_Z(DATA_WIDTH),   .FRAC_WIDTH_Z(OUT_FRAC),
-        .CLAMP(CLAMP)
+        .CLAMP()
     ) mod_sum_resize (.X(mac_cur), .Z(raw_mod_sum_out), .overflow(overflow_err));
 
     typedef enum logic [1:0] {
@@ -80,10 +80,10 @@ module modulator
             mac_state <= BUFFER;
 
             busy <= 1'b0;
-            a_reg <= 0;
-            b_reg <= 0;
-            cos_reg <= 0;
-            sin_reg <= 0;
+            a_reg <= '0;
+            b_reg <= '0;
+            sin_reg <= '0;
+            cos_reg <= '0;
 
         end else begin
             data_valid_out <= 1'b0;
@@ -91,8 +91,8 @@ module modulator
             // LOAD Stage 1: takes one cycle after BUFFER
             a_temp   <= (idx < MAX_HARMONIC) ? a_reg[idx]   : '0;
             b_temp   <= (idx < MAX_HARMONIC) ? b_reg[idx]   : '0;
-            cos_temp <= (idx < MAX_HARMONIC) ? cos_reg[idx] : '0;
             sin_temp <= (idx < MAX_HARMONIC) ? sin_reg[idx] : '0;
+            cos_temp <= (idx < MAX_HARMONIC) ? cos_reg[idx] : '0;
             // Stage 2: takes one cycle after LOAD
             prod_a_temp <= a_temp * sin_temp;
             prod_b_temp <= b_temp * cos_temp;
