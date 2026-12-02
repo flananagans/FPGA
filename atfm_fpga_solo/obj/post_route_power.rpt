@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2025.2.1 (lin64) Build 6403652 Thu Mar 19 13:47:00 MDT 2026
-| Date             : Wed Dec  2 11:41:31 2026
+| Date             : Wed Dec  2 13:22:09 2026
 | Host             : biomech-z890maoruselitewifi7ice running 64-bit Ubuntu 24.04.4 LTS
 | Command          : report_power -file obj/post_route_power.rpt
 | Design           : top_level
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.492        |
+| Total On-Chip Power (W)  | 0.499        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.419        |
+| Dynamic (W)              | 0.427        |
 | Device Static (W)        | 0.073        |
 | Effective TJA (C/W)      | 4.9          |
-| Max Ambient (C)          | 82.6         |
-| Junction Temperature (C) | 27.4         |
+| Max Ambient (C)          | 82.5         |
+| Junction Temperature (C) | 27.5         |
 | Confidence Level         | Low          |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -52,19 +52,19 @@ Table of Contents
 +-------------------------+-----------+----------+-----------+-----------------+
 | On-Chip                 | Power (W) | Used     | Available | Utilization (%) |
 +-------------------------+-----------+----------+-----------+-----------------+
-| Clocks                  |     0.055 |        3 |       --- |             --- |
+| Clocks                  |     0.054 |        3 |       --- |             --- |
 | Slice Logic             |     0.166 |    34332 |       --- |             --- |
-|   LUT as Logic          |     0.136 |    12409 |     32600 |           38.06 |
+|   LUT as Logic          |     0.136 |    12404 |     32600 |           38.05 |
 |   CARRY4                |     0.018 |     2946 |      8150 |           36.15 |
 |   Register              |     0.012 |    17161 |     65200 |           26.32 |
 |   LUT as Shift Register |    <0.001 |       10 |      9600 |            0.10 |
 |   F7/F8 Muxes           |    <0.001 |        8 |     32600 |            0.02 |
 |   Others                |     0.000 |       60 |       --- |             --- |
-| Signals                 |     0.172 |    23225 |       --- |             --- |
+| Signals                 |     0.181 |    23258 |       --- |             --- |
 | DSPs                    |     0.015 |       16 |       120 |           13.33 |
 | I/O                     |     0.011 |       54 |       210 |           25.71 |
 | Static Power            |     0.073 |          |           |                 |
-| Total                   |     0.492 |          |           |                 |
+| Total                   |     0.499 |          |           |                 |
 +-------------------------+-----------+----------+-----------+-----------------+
 
 
@@ -74,7 +74,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     0.419 |       0.409 |      0.010 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     0.426 |       0.416 |      0.010 |       NA    | Unspecified | NA         |
 | Vccaux    |       1.800 |     0.013 |       0.000 |      0.013 |       NA    | Unspecified | NA         |
 | Vcco33    |       3.300 |     0.004 |       0.003 |      0.001 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
@@ -141,26 +141,26 @@ Table of Contents
 +--------------------------------------+-----------+
 | Name                                 | Power (W) |
 +--------------------------------------+-----------+
-| top_level                            |     0.419 |
-|   full_hgen                          |     0.336 |
-|     gen_harmonics[0].nth_cordic      |     0.032 |
-|     gen_harmonics[1].nth_cordic      |     0.032 |
+| top_level                            |     0.427 |
+|   full_hgen                          |     0.341 |
+|     gen_harmonics[0].nth_cordic      |     0.033 |
+|     gen_harmonics[1].nth_cordic      |     0.033 |
 |     gen_harmonics[2].nth_cordic      |     0.035 |
 |     gen_harmonics[3].nth_cordic      |     0.032 |
 |     gen_harmonics[4].nth_cordic      |     0.035 |
-|     gen_harmonics[5].nth_cordic      |     0.035 |
-|     gen_harmonics[6].nth_cordic      |     0.035 |
-|     gen_harmonics[7].nth_cordic      |     0.031 |
+|     gen_harmonics[5].nth_cordic      |     0.036 |
+|     gen_harmonics[6].nth_cordic      |     0.036 |
+|     gen_harmonics[7].nth_cordic      |     0.032 |
 |     gen_harmonics[8].nth_cordic      |     0.035 |
 |     gen_harmonics[9].nth_cordic      |     0.034 |
 |   signal_modulators[0].kth_modulator |     0.006 |
-|   signal_modulators[1].kth_modulator |     0.008 |
+|   signal_modulators[1].kth_modulator |     0.009 |
 |   signal_modulators[2].kth_modulator |     0.009 |
-|   signal_modulators[3].kth_modulator |     0.008 |
+|   signal_modulators[3].kth_modulator |     0.009 |
 |   signal_modulators[4].kth_modulator |     0.009 |
 |   signal_modulators[5].kth_modulator |     0.009 |
 |   signal_modulators[6].kth_modulator |     0.009 |
-|   signal_modulators[7].kth_modulator |     0.008 |
+|   signal_modulators[7].kth_modulator |     0.009 |
 +--------------------------------------+-----------+
 
 
