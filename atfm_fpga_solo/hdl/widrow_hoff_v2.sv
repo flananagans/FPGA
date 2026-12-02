@@ -3,8 +3,8 @@ module widrow_hoff_coeff_gen #(
     parameter int MAX_HARMONIC         = 10,
     parameter int DATA_WIDTH           = 16,    // err, sin, cos, an/bn: signed Q1.(DATA_WIDTH-1)
     parameter int MU_FRAC              = 20,    // mu, leakage: signed, F = MU_FRAC, must be >= 0
-    parameter int W_WIDTH              = 32,    // internal weights: signed Q4.28
-    parameter int W_FRAC               = 28,
+    parameter int W_WIDTH              = 32,    // internal weights: signed Q1.31
+    parameter int W_FRAC               = 31,    // since coeff is in [-1, 1]
     parameter int LEARNING_RATE_PERIOD = 25000  // 100MHz/4kHz
 ) (
     input  wire clk,
@@ -57,6 +57,11 @@ module widrow_hoff_coeff_gen #(
     typedef enum logic [1:0] {IDLE, UPDATE, DONE} state_t;
     state_t wid_hoff_state;
 
+    //input registers
+    logic signed [DATA_WIDTH-1:0] resid_pos_err_d;
+    logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] sin_arr_in_d;
+    logic signed [MAX_HARMONIC-1:0] [DATA_WIDTH-1:0] cos_arr_in_d;
+
     // ---- MAC: w - leak*w + mu*err*ref ----
     logic signed [U_W-1:0] ua, ub;
     logic signed [L_W-1:0] la, lb;
@@ -64,14 +69,14 @@ module widrow_hoff_coeff_gen #(
 
     always_comb begin
         // all operands signed; evaluated at LHS width -> exact full products
-        ua = mu * resid_pos_err * sin_arr_in[harmonic_ctr];
-        ub = mu * resid_pos_err * cos_arr_in[harmonic_ctr];
-        la = leakage * a_w[harmonic_ctr];
-        lb = leakage * b_w[harmonic_ctr];
+        ua = mu * resid_pos_err_d * $signed(sin_arr_in_d[harmonic_ctr]);
+        ub = mu * resid_pos_err_d * $signed(cos_arr_in_d[harmonic_ctr]);
+        la = leakage * $signed(a_w[harmonic_ctr]);
+        lb = leakage * $signed(b_w[harmonic_ctr]);
         // align to F = W_FRAC (round), then add with guard bits.
         // Narrowing casts are safe: shifted terms are far smaller than S_W.
-        a_sum = S_W'(a_w[harmonic_ctr]) - S_W'((la + L_RND) >>> L_SH) + S_W'((ua + U_RND) >>> U_SH);
-        b_sum = S_W'(b_w[harmonic_ctr]) - S_W'((lb + L_RND) >>> L_SH) + S_W'((ub + U_RND) >>> U_SH);
+        a_sum = S_W'($signed(a_w[harmonic_ctr])) - S_W'((la + L_RND) >>> L_SH) + S_W'((ua + U_RND) >>> U_SH);
+        b_sum = S_W'($signed(b_w[harmonic_ctr])) - S_W'((lb + L_RND) >>> L_SH) + S_W'((ub + U_RND) >>> U_SH);
     end
 
     always_ff @(posedge clk) begin
@@ -80,6 +85,11 @@ module widrow_hoff_coeff_gen #(
             b_w            <= 0;
             an_out         <= 0;
             bn_out         <= 0;
+
+            resid_pos_err_d <= 0;
+            sin_arr_in_d <= 0;
+            cos_arr_in_d <= 0;
+
             data_valid_out <= 1'b0;
             learn_rate_ctr <= '0;
             harmonic_ctr   <= '0;
@@ -89,6 +99,11 @@ module widrow_hoff_coeff_gen #(
                 IDLE: begin
                     data_valid_out <= 1'b0;
                     if (learn_rate_ctr == LEARNING_RATE_PERIOD - 1) begin
+                        //latch inputs only before updating
+                        resid_pos_err_d <= resid_pos_err;
+                        sin_arr_in_d <= sin_arr_in;
+                        cos_arr_in_d <= cos_arr_in;
+
                         learn_rate_ctr <= '0;
                         wid_hoff_state <= UPDATE;
                     end

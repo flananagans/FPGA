@@ -447,9 +447,9 @@ async def run_profile(dut, name, ref_fn, n, g, inp_fn=lambda k: 0, plant=None, b
         recs.append(r)
     if WRITE_CSV:
         write_csv(recs, name)
-    if report:
-        error_report(dut, name, recs)
-        plot_error(recs, name)
+    # if report:
+        # error_report(dut, name, recs)
+        # plot_error(recs, name)
     if plot:
         plot(recs)
     for r in recs:
