@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2025.2.1 (lin64) Build 6403652 Thu Mar 19 13:47:00 MDT 2026
-| Date         : Mon Nov 30 16:01:02 2026
+| Date         : Wed Dec  2 11:05:56 2026
 | Host         : biomech-z890maoruselitewifi7ice running 64-bit Ubuntu 24.04.4 LTS
 | Command      : report_timing_summary -file obj/post_route_timing_summary.rpt
 | Design       : top_level
@@ -138,7 +138,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      1.376        0.000                      0                24366        0.022        0.000                      0                24366        3.020        0.000                       0                 17188  
+      1.333        0.000                      0                24366        0.022        0.000                      0                24366        3.020        0.000                       0                 17188  
 
 
 All user specified timing constraints are met.
@@ -161,7 +161,7 @@ gclk   {0.000 4.000}      10.000          100.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-gclk                1.376        0.000                      0                24366        0.022        0.000                      0                24366        3.020        0.000                       0                 17188  
+gclk                1.333        0.000                      0                24366        0.022        0.000                      0                24366        3.020        0.000                       0                 17188  
 
 
 ------------------------------------------------------------------------------------------------
@@ -192,7 +192,7 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  gclk
   To Clock:  gclk
 
-Setup :            0  Failing Endpoints,  Worst Slack        1.376ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        1.333ns,  Total Violation        0.000ns
 Hold  :            0  Failing Endpoints,  Worst Slack        0.022ns,  Total Violation        0.000ns
 PW    :            0  Failing Endpoints,  Worst Slack        3.020ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
@@ -200,19 +200,19 @@ PW    :            0  Failing Endpoints,  Worst Slack        3.020ns,  Total Vio
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             1.376ns  (required time - arrival time)
-  Source:                 phase_reg[10]/C
+Slack (MET) :             1.333ns  (required time - arrival time)
+  Source:                 full_hgen/gen_harmonics[7].nth_cordic/cordic_pipeline[15].x_pipe_reg[16][0]/C
                             (rising edge-triggered cell FDRE clocked by gclk  {rise@0.000ns fall@4.000ns period=10.000ns})
-  Destination:            full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][17]/D
+  Destination:            signal_modulators[7].kth_modulator/cos_reg_reg[7][1]/D
                             (rising edge-triggered cell FDRE clocked by gclk  {rise@0.000ns fall@4.000ns period=10.000ns})
   Path Group:             gclk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (gclk rise@10.000ns - gclk rise@0.000ns)
-  Data Path Delay:        8.370ns  (logic 2.936ns (35.076%)  route 5.434ns (64.924%))
-  Logic Levels:           9  (CARRY4=7 LUT2=2)
-  Clock Path Skew:        -0.281ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    4.762ns = ( 14.762 - 10.000 ) 
-    Source Clock Delay      (SCD):    5.228ns
+  Data Path Delay:        8.351ns  (logic 2.263ns (27.097%)  route 6.088ns (72.903%))
+  Logic Levels:           8  (CARRY4=5 LUT1=1 LUT3=1 LUT6=1)
+  Clock Path Skew:        -0.220ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    4.838ns = ( 14.838 - 10.000 ) 
+    Source Clock Delay      (SCD):    5.243ns
     Clock Pessimism Removal (CPR):    0.186ns
   Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.071ns
@@ -228,37 +228,33 @@ Slack (MET) :             1.376ns  (required time - arrival time)
     N15                  IBUF (Prop_ibuf_I_O)         1.440     1.440 r  clk_100mhz_IBUF_inst/O
                          net (fo=1, routed)           1.972     3.412    clk_100mhz_IBUF
     BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.508 r  clk_100mhz_IBUF_BUFG_inst/O
-                         net (fo=17187, routed)       1.720     5.228    clk_100mhz_IBUF_BUFG
-    SLICE_X24Y126        FDRE                                         r  phase_reg[10]/C
+                         net (fo=17187, routed)       1.735     5.243    full_hgen/gen_harmonics[7].nth_cordic/clk_100mhz_IBUF_BUFG
+    SLICE_X47Y141        FDRE                                         r  full_hgen/gen_harmonics[7].nth_cordic/cordic_pipeline[15].x_pipe_reg[16][0]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X24Y126        FDRE (Prop_fdre_C_Q)         0.456     5.684 r  phase_reg[10]/Q
-                         net (fo=24, routed)          4.494    10.178    full_hgen/gen_harmonics[4].nth_cordic/phase_reg[10]
-    SLICE_X40Y84         LUT2 (Prop_lut2_I0_O)        0.124    10.302 r  full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe[0][15]_i_9__0/O
-                         net (fo=1, routed)           0.000    10.302    full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe[0][15]_i_9__0_n_0
-    SLICE_X40Y84         CARRY4 (Prop_carry4_S[1]_CO[3])
-                                                      0.550    10.852 r  full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][15]_i_6__1/CO[3]
-                         net (fo=1, routed)           0.000    10.852    full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][15]_i_6__1_n_0
-    SLICE_X40Y85         CARRY4 (Prop_carry4_CI_O[3])
-                                                      0.313    11.165 r  full_hgen/gen_harmonics[4].nth_cordic/x_flip_pipe_reg[0]_i_3__0/O[3]
-                         net (fo=17, routed)          0.940    12.106    full_hgen/gen_harmonics[4].nth_cordic/x_flip_pipe_reg[0]_i_3__0_n_4
-    SLICE_X41Y83         LUT2 (Prop_lut2_I1_O)        0.334    12.440 r  full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe[0][3]_i_2__0/O
-                         net (fo=1, routed)           0.000    12.440    full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe[0][3]_i_2__0_n_0
-    SLICE_X41Y83         CARRY4 (Prop_carry4_DI[0]_CO[3])
-                                                      0.483    12.923 r  full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][3]_i_1/CO[3]
-                         net (fo=1, routed)           0.000    12.923    full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][3]_i_1_n_0
-    SLICE_X41Y84         CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.114    13.037 r  full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][7]_i_1/CO[3]
-                         net (fo=1, routed)           0.000    13.037    full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][7]_i_1_n_0
-    SLICE_X41Y85         CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.114    13.151 r  full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][11]_i_1/CO[3]
-                         net (fo=1, routed)           0.000    13.151    full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][11]_i_1_n_0
-    SLICE_X41Y86         CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.114    13.265 r  full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][15]_i_1/CO[3]
-                         net (fo=1, routed)           0.000    13.265    full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][15]_i_1_n_0
-    SLICE_X41Y87         CARRY4 (Prop_carry4_CI_O[1])
-                                                      0.334    13.599 r  full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][17]_i_1/O[1]
-                         net (fo=1, routed)           0.000    13.599    full_hgen/gen_harmonics[4].nth_cordic/p_0_in1_in[17]
-    SLICE_X41Y87         FDRE                                         r  full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][17]/D
+    SLICE_X47Y141        FDRE (Prop_fdre_C_Q)         0.456     5.699 f  full_hgen/gen_harmonics[7].nth_cordic/cordic_pipeline[15].x_pipe_reg[16][0]/Q
+                         net (fo=2, routed)           0.622     6.321    full_hgen/gen_harmonics[7].nth_cordic/cordic_pipeline[15].x_pipe_reg[16]_478[0]
+    SLICE_X44Y144        LUT1 (Prop_lut1_I0_O)        0.124     6.445 r  full_hgen/gen_harmonics[7].nth_cordic/cos_reg[7][4]_i_3/O
+                         net (fo=1, routed)           0.643     7.088    full_hgen/gen_harmonics[7].nth_cordic/cos_reg[7][4]_i_3_n_0
+    SLICE_X45Y143        CARRY4 (Prop_carry4_CYINIT_CO[3])
+                                                      0.580     7.668 r  full_hgen/gen_harmonics[7].nth_cordic/cos_reg_reg[7][4]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     7.668    full_hgen/gen_harmonics[7].nth_cordic/cos_reg_reg[7][4]_i_2_n_0
+    SLICE_X45Y144        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     7.782 r  full_hgen/gen_harmonics[7].nth_cordic/cos_reg_reg[7][8]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     7.782    full_hgen/gen_harmonics[7].nth_cordic/cos_reg_reg[7][8]_i_2_n_0
+    SLICE_X45Y145        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     7.896 r  full_hgen/gen_harmonics[7].nth_cordic/cos_reg_reg[7][12]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     7.896    full_hgen/gen_harmonics[7].nth_cordic/cos_reg_reg[7][12]_i_2_n_0
+    SLICE_X45Y146        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.010 r  full_hgen/gen_harmonics[7].nth_cordic/cos_reg_reg[7][16]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     8.010    full_hgen/gen_harmonics[7].nth_cordic/cos_reg_reg[7][16]_i_2_n_0
+    SLICE_X45Y147        CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     8.344 f  full_hgen/gen_harmonics[7].nth_cordic/cos_reg_reg[7][17]_i_2/O[1]
+                         net (fo=3, routed)           0.719     9.064    full_hgen/gen_harmonics[7].nth_cordic/inp0[18]
+    SLICE_X46Y144        LUT3 (Prop_lut3_I0_O)        0.303     9.367 f  full_hgen/gen_harmonics[7].nth_cordic/cos_reg[7][16]_i_3/O
+                         net (fo=16, routed)          0.713    10.080    full_hgen/gen_harmonics[7].nth_cordic/inp[18]
+    SLICE_X44Y143        LUT6 (Prop_lut6_I3_O)        0.124    10.204 r  full_hgen/gen_harmonics[7].nth_cordic/cos_reg[7][1]_i_1/O
+                         net (fo=8, routed)           3.391    13.595    signal_modulators[7].kth_modulator/cos_reg_reg[7][17]_0[1]
+    SLICE_X0Y93          FDRE                                         r  signal_modulators[7].kth_modulator/cos_reg_reg[7][1]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock gclk rise edge)      10.000    10.000 r  
@@ -267,16 +263,16 @@ Slack (MET) :             1.376ns  (required time - arrival time)
     N15                  IBUF (Prop_ibuf_I_O)         1.370    11.370 r  clk_100mhz_IBUF_inst/O
                          net (fo=1, routed)           1.868    13.238    clk_100mhz_IBUF
     BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091    13.329 r  clk_100mhz_IBUF_BUFG_inst/O
-                         net (fo=17187, routed)       1.433    14.762    full_hgen/gen_harmonics[4].nth_cordic/clk_100mhz_IBUF_BUFG
-    SLICE_X41Y87         FDRE                                         r  full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][17]/C
-                         clock pessimism              0.186    14.948    
-                         clock uncertainty           -0.035    14.912    
-    SLICE_X41Y87         FDRE (Setup_fdre_C_D)        0.062    14.974    full_hgen/gen_harmonics[4].nth_cordic/desired_angle_pipe_reg[0][17]
+                         net (fo=17187, routed)       1.509    14.838    signal_modulators[7].kth_modulator/clk_100mhz_IBUF_BUFG
+    SLICE_X0Y93          FDRE                                         r  signal_modulators[7].kth_modulator/cos_reg_reg[7][1]/C
+                         clock pessimism              0.186    15.024    
+                         clock uncertainty           -0.035    14.988    
+    SLICE_X0Y93          FDRE (Setup_fdre_C_D)       -0.061    14.927    signal_modulators[7].kth_modulator/cos_reg_reg[7][1]
   -------------------------------------------------------------------
-                         required time                         14.974    
-                         arrival time                         -13.599    
+                         required time                         14.927    
+                         arrival time                         -13.595    
   -------------------------------------------------------------------
-                         slack                                  1.376    
+                         slack                                  1.333    
 
 
 
@@ -285,19 +281,19 @@ Slack (MET) :             1.376ns  (required time - arrival time)
 Min Delay Paths
 --------------------------------------------------------------------------------------
 Slack (MET) :             0.022ns  (arrival time - required time)
-  Source:                 b_test_vals_reg[6][7][0]/C
+  Source:                 full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[6].y_pipe_reg[7][8]/C
                             (rising edge-triggered cell FDRE clocked by gclk  {rise@0.000ns fall@4.000ns period=10.000ns})
-  Destination:            signal_modulators[6].kth_modulator/b_reg_reg[7][0]/D
+  Destination:            full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[7].y_pipe_reg[8][8]/D
                             (rising edge-triggered cell FDRE clocked by gclk  {rise@0.000ns fall@4.000ns period=10.000ns})
   Path Group:             gclk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (gclk rise@0.000ns - gclk rise@0.000ns)
-  Data Path Delay:        0.350ns  (logic 0.141ns (40.288%)  route 0.209ns (59.712%))
-  Logic Levels:           0  
-  Clock Path Skew:        0.265ns (DCD - SCD - CPR)
-    Destination Clock Delay (DCD):    2.029ns
-    Source Clock Delay      (SCD):    1.510ns
-    Clock Pessimism Removal (CPR):    0.254ns
+  Data Path Delay:        0.506ns  (logic 0.279ns (55.144%)  route 0.227ns (44.856%))
+  Logic Levels:           2  (CARRY4=1 LUT3=1)
+  Clock Path Skew:        0.350ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.033ns
+    Source Clock Delay      (SCD):    1.432ns
+    Clock Pessimism Removal (CPR):    0.250ns
 
     Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
   -------------------------------------------------------------------    -------------------
@@ -307,12 +303,17 @@ Slack (MET) :             0.022ns  (arrival time - required time)
     N15                  IBUF (Prop_ibuf_I_O)         0.209     0.209 r  clk_100mhz_IBUF_inst/O
                          net (fo=1, routed)           0.634     0.843    clk_100mhz_IBUF
     BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.869 r  clk_100mhz_IBUF_BUFG_inst/O
-                         net (fo=17187, routed)       0.641     1.510    clk_100mhz_IBUF_BUFG
-    SLICE_X39Y108        FDRE                                         r  b_test_vals_reg[6][7][0]/C
+                         net (fo=17187, routed)       0.564     1.432    full_hgen/gen_harmonics[4].nth_cordic/clk_100mhz_IBUF_BUFG
+    SLICE_X52Y96         FDRE                                         r  full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[6].y_pipe_reg[7][8]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X39Y108        FDRE (Prop_fdre_C_Q)         0.141     1.651 r  b_test_vals_reg[6][7][0]/Q
-                         net (fo=2, routed)           0.209     1.860    signal_modulators[6].kth_modulator/b_values[7][0]
-    SLICE_X34Y109        FDRE                                         r  signal_modulators[6].kth_modulator/b_reg_reg[7][0]/D
+    SLICE_X52Y96         FDRE (Prop_fdre_C_Q)         0.164     1.596 r  full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[6].y_pipe_reg[7][8]/Q
+                         net (fo=3, routed)           0.227     1.823    full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[6].y_pipe_reg[7]_263[8]
+    SLICE_X50Y103        LUT3 (Prop_lut3_I0_O)        0.045     1.868 r  full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[7].y_pipe[8][11]_i_5/O
+                         net (fo=1, routed)           0.000     1.868    full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[7].y_pipe[8][11]_i_5_n_0
+    SLICE_X50Y103        CARRY4 (Prop_carry4_S[0]_O[0])
+                                                      0.070     1.938 r  full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[7].y_pipe_reg[8][11]_i_1/O[0]
+                         net (fo=1, routed)           0.000     1.938    full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[7].y_pipe_reg[8][11]_i_1_n_7
+    SLICE_X50Y103        FDRE                                         r  full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[7].y_pipe_reg[8][8]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock gclk rise edge)       0.000     0.000 r  
@@ -321,13 +322,13 @@ Slack (MET) :             0.022ns  (arrival time - required time)
     N15                  IBUF (Prop_ibuf_I_O)         0.396     0.396 r  clk_100mhz_IBUF_inst/O
                          net (fo=1, routed)           0.689     1.085    clk_100mhz_IBUF
     BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.114 r  clk_100mhz_IBUF_BUFG_inst/O
-                         net (fo=17187, routed)       0.915     2.029    signal_modulators[6].kth_modulator/clk_100mhz_IBUF_BUFG
-    SLICE_X34Y109        FDRE                                         r  signal_modulators[6].kth_modulator/b_reg_reg[7][0]/C
-                         clock pessimism             -0.254     1.775    
-    SLICE_X34Y109        FDRE (Hold_fdre_C_D)         0.063     1.838    signal_modulators[6].kth_modulator/b_reg_reg[7][0]
+                         net (fo=17187, routed)       0.919     2.033    full_hgen/gen_harmonics[4].nth_cordic/clk_100mhz_IBUF_BUFG
+    SLICE_X50Y103        FDRE                                         r  full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[7].y_pipe_reg[8][8]/C
+                         clock pessimism             -0.250     1.783    
+    SLICE_X50Y103        FDRE (Hold_fdre_C_D)         0.134     1.917    full_hgen/gen_harmonics[4].nth_cordic/cordic_pipeline[7].y_pipe_reg[8][8]
   -------------------------------------------------------------------
-                         required time                         -1.838    
-                         arrival time                           1.860    
+                         required time                         -1.917    
+                         arrival time                           1.938    
   -------------------------------------------------------------------
                          slack                                  0.022    
 
@@ -343,9 +344,9 @@ Period(ns):         10.000
 Sources:            { clk_100mhz }
 
 Check Type        Corner  Lib Pin      Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
-Min Period        n/a     DSP48E1/CLK  n/a            3.884         10.000      6.116      DSP48_X0Y44   signal_modulators[0].kth_modulator/prod_a_temp_reg/CLK
-Low Pulse Width   Slow    SRL16E/CLK   n/a            0.980         6.000       5.020      SLICE_X6Y144  full_hgen/gen_harmonics[0].nth_cordic/cordic_pipeline[14].x_flip_pipe_reg[15]_srl15/CLK
-High Pulse Width  Slow    SRL16E/CLK   n/a            0.980         4.000       3.020      SLICE_X6Y144  full_hgen/gen_harmonics[0].nth_cordic/cordic_pipeline[14].x_flip_pipe_reg[15]_srl15/CLK
+Min Period        n/a     DSP48E1/CLK  n/a            3.884         10.000      6.116      DSP48_X0Y46   signal_modulators[0].kth_modulator/prod_a_temp_reg/CLK
+Low Pulse Width   Slow    SRL16E/CLK   n/a            0.980         6.000       5.020      SLICE_X6Y143  full_hgen/gen_harmonics[0].nth_cordic/cordic_pipeline[14].x_flip_pipe_reg[15]_srl15/CLK
+High Pulse Width  Slow    SRL16E/CLK   n/a            0.980         4.000       3.020      SLICE_X6Y143  full_hgen/gen_harmonics[0].nth_cordic/cordic_pipeline[14].x_flip_pipe_reg[15]_srl15/CLK
 
 
 
