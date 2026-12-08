@@ -1,21 +1,21 @@
 <testsuites name="results">
   <testsuite name="all" package="all">
-    <property name="random_seed" value="1796242626" />
-    <testcase name="test_reset" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="637" time="0.0017962455749511719" sim_time_ns="225.001" ratio_time="125261.82563100611" />
-    <testcase name="test_busy_handshake" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="648" time="0.002994537353515625" sim_time_ns="425.001" ratio_time="141925.42948280254" />
-    <testcase name="test_p_only_sine" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="702" time="0.21760797500610352" sim_time_ns="11575.001" ratio_time="53191.9889410089">
-      <failure message="Test failed with RANDOM_SEED=1796242626" />
+    <property name="random_seed" value="1796751272" />
+    <testcase name="test_reset" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="637" time="0.0018010139465332031" sim_time_ns="225.001" ratio_time="124930.18193063278" />
+    <testcase name="test_busy_handshake" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="648" time="0.0030243396759033203" sim_time_ns="425.001" ratio_time="140526.87381190382" />
+    <testcase name="test_p_only_sine" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="702" time="0.21933889389038086" sim_time_ns="11575.001" ratio_time="52772.22290445599">
+      <failure message="Test failed with RANDOM_SEED=1796751272" />
     </testcase>
-    <testcase name="test_i_only_sine" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="709" time="0.22781062126159668" sim_time_ns="11575.001" ratio_time="50809.75125698085" />
-    <testcase name="test_d_only_sine" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="716" time="0.21286320686340332" sim_time_ns="11575.000999999997" ratio_time="54377.650184645594" />
-    <testcase name="test_d_decays_to_zero" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="726" time="0.04152274131774902" sim_time_ns="9025.001000000004" ratio_time="217350.7989498333" />
-    <testcase name="test_extremes_no_internal_wrap" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="740" time="0.4160788059234619" sim_time_ns="88585.00100000002" ratio_time="212904.3819076315" />
-    <testcase name="test_closed_loop_step_responses" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="767" time="1.563910722732544" sim_time_ns="180145.00099999996" ratio_time="115188.8009855457" />
-    <testcase name="test_integrator_windup_blackout" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="790" time="1.0854403972625732" sim_time_ns="150055.00100000005" ratio_time="138243.42762479756">
-      <failure message="Test failed with RANDOM_SEED=1796242626" />
+    <testcase name="test_i_only_sine" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="709" time="0.22526335716247559" sim_time_ns="11575.001" ratio_time="51384.30477910043" />
+    <testcase name="test_d_only_sine" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="716" time="0.20784354209899902" sim_time_ns="11575.000999999997" ratio_time="55690.93407043" />
+    <testcase name="test_d_decays_to_zero" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="726" time="0.04045915603637695" sim_time_ns="9025.001000000004" ratio_time="223064.48982488902" />
+    <testcase name="test_extremes_no_internal_wrap" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="740" time="0.41052961349487305" sim_time_ns="88585.00100000002" ratio_time="215782.24344370305" />
+    <testcase name="test_closed_loop_step_responses" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="767" time="1.548002004623413" sim_time_ns="180145.00099999996" ratio_time="116372.58896433041" />
+    <testcase name="test_integrator_windup_blackout" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="790" time="1.079796552658081" sim_time_ns="150055.00100000005" ratio_time="138965.99376115543">
+      <failure message="Test failed with RANDOM_SEED=1796751272" />
     </testcase>
-    <testcase name="test_saturation_is_flagged" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="828" time="0.3704402446746826" sim_time_ns="45025.00099999999" ratio_time="121544.5720254843" />
-    <testcase name="test_random_vs_ideal" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="839" time="0.33125829696655273" sim_time_ns="60025.00100000005" ratio_time="181203.01151599773" />
-    <testcase name="test_zz_error_summary" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="862" time="8.654594421386719e-05" sim_time_ns="0.0009999999310821295" ratio_time="11.554555677513774" />
+    <testcase name="test_saturation_is_flagged" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="828" time="0.3665013313293457" sim_time_ns="45025.00099999999" ratio_time="122850.85251038171" />
+    <testcase name="test_random_vs_ideal" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="839" time="0.325838565826416" sim_time_ns="60025.00100000005" ratio_time="184216.993613878" />
+    <testcase name="test_zz_error_summary" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="862" time="0.000110626220703125" sim_time_ns="0.0009999999310821295" ratio_time="9.039447652882544" />
   </testsuite>
 </testsuites>

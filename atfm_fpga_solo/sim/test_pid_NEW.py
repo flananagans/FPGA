@@ -591,10 +591,10 @@ def plot_step(recs, name, g, blackout=None):
     ax[0].set_ylabel("state (rad)")
     ax[0].set_title("1) Step response")
     ax[1].plot(t, [r["out"] * NM_PER_COUNT for r in recs], "r", label="command (DUT)")
-    ax[1].plot(t, [float(r["exp"]["out"]) * NM_PER_COUNT for r in recs], "k:", lw=0.8, label="ideal")
+    ax[1].plot(t, [float(r["exp"]["out"]) * NM_PER_COUNT for r in recs], "k:", lw=0.8, label="command bounds")
     sat = [r for r in recs if r["hi"] or r["lo"]]
-    ax[1].plot([r["k"] * TS * 1e3 for r in sat], [r["out"] * NM_PER_COUNT for r in sat], "kx", ms=5,
-               label=f"saturated ({len(sat)} samples)")
+    # ax[1].plot([r["k"] * TS * 1e3 for r in sat], [r["out"] * NM_PER_COUNT for r in sat], "kx", ms=5,
+            #    label=f"saturated ({len(sat)} samples)")
     ax[1].axhline(T_MAX_NM, color="gray", ls=":")
     ax[1].axhline(-T_MAX_NM, color="gray", ls=":")
     ax[1].set_ylabel("command (Nm)")
