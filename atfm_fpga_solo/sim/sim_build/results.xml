@@ -1,17 +1,21 @@
 <testsuites name="results">
   <testsuite name="all" package="all">
-    <property name="random_seed" value="1796177305" />
-    <testcase name="test_reset" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="597" time="0.0197298526763916" sim_time_ns="225.001" ratio_time="11404.089208898771" />
-    <testcase name="test_busy_handshake" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="608" time="0.004251241683959961" sim_time_ns="425.001" ratio_time="99971.02766552633" />
-    <testcase name="test_p_only_sine" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="662" time="0.7221450805664062" sim_time_ns="34675.001" ratio_time="48016.66857967523" />
-    <testcase name="test_i_only_sine" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="669" time="0.5646498203277588" sim_time_ns="34675.001000000004" ratio_time="61409.74414881142" />
-    <testcase name="test_d_only_sine" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="676" time="0.5388100147247314" sim_time_ns="34675.001000000004" ratio_time="64354.78193128027" />
-    <testcase name="test_d_decays_to_zero" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="686" time="0.05862092971801758" sim_time_ns="9025.00099999999" ratio_time="153955.26893573112" />
-    <testcase name="test_extremes_no_internal_wrap" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="700" time="0.6072678565979004" sim_time_ns="88585.00100000002" ratio_time="145874.67463909616" />
-    <testcase name="test_closed_loop_step_responses" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="727" time="2.4692280292510986" sim_time_ns="180145.00099999996" ratio_time="72956.00036365892" />
-    <testcase name="test_integrator_windup_blackout" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="750" time="1.741422176361084" sim_time_ns="150055.001" ratio_time="86168.0774696222" />
-    <testcase name="test_saturation_is_flagged" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="788" time="0.7148611545562744" sim_time_ns="45025.00100000005" ratio_time="62984.260248338396" />
-    <testcase name="test_random_vs_ideal" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="799" time="0.6475367546081543" sim_time_ns="60025.00100000005" ratio_time="92697.4423812022" />
-    <testcase name="test_zz_error_summary" classname="test_pid_NEW" file="/Users/smyl362/MEng/Biomechatronics/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="822" time="0.0003509521484375" sim_time_ns="0.0009999999310821295" ratio_time="2.849391107973845" />
+    <property name="random_seed" value="1796242626" />
+    <testcase name="test_reset" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="637" time="0.0017962455749511719" sim_time_ns="225.001" ratio_time="125261.82563100611" />
+    <testcase name="test_busy_handshake" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="648" time="0.002994537353515625" sim_time_ns="425.001" ratio_time="141925.42948280254" />
+    <testcase name="test_p_only_sine" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="702" time="0.21760797500610352" sim_time_ns="11575.001" ratio_time="53191.9889410089">
+      <failure message="Test failed with RANDOM_SEED=1796242626" />
+    </testcase>
+    <testcase name="test_i_only_sine" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="709" time="0.22781062126159668" sim_time_ns="11575.001" ratio_time="50809.75125698085" />
+    <testcase name="test_d_only_sine" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="716" time="0.21286320686340332" sim_time_ns="11575.000999999997" ratio_time="54377.650184645594" />
+    <testcase name="test_d_decays_to_zero" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="726" time="0.04152274131774902" sim_time_ns="9025.001000000004" ratio_time="217350.7989498333" />
+    <testcase name="test_extremes_no_internal_wrap" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="740" time="0.4160788059234619" sim_time_ns="88585.00100000002" ratio_time="212904.3819076315" />
+    <testcase name="test_closed_loop_step_responses" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="767" time="1.563910722732544" sim_time_ns="180145.00099999996" ratio_time="115188.8009855457" />
+    <testcase name="test_integrator_windup_blackout" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="790" time="1.0854403972625732" sim_time_ns="150055.00100000005" ratio_time="138243.42762479756">
+      <failure message="Test failed with RANDOM_SEED=1796242626" />
+    </testcase>
+    <testcase name="test_saturation_is_flagged" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="828" time="0.3704402446746826" sim_time_ns="45025.00099999999" ratio_time="121544.5720254843" />
+    <testcase name="test_random_vs_ideal" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="839" time="0.33125829696655273" sim_time_ns="60025.00100000005" ratio_time="181203.01151599773" />
+    <testcase name="test_zz_error_summary" classname="test_pid_NEW" file="/home/biomech/fpga/FPGA/atfm_fpga_solo/sim/test_pid_NEW.py" lineno="862" time="8.654594421386719e-05" sim_time_ns="0.0009999999310821295" ratio_time="11.554555677513774" />
   </testsuite>
 </testsuites>

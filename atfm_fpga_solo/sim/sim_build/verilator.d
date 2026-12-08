@@ -1,16 +1,16 @@
 verilator.o: \
-  /Users/smyl362/6205_python/lib/python3.11/site-packages/cocotb/share/lib/verilator/verilator.cpp \
-  Vtop.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/verilated.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/verilated_config.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/verilatedos.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/verilated_types.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/verilated_funcs.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/vltstd/svdpi.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/verilated_vpi.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/verilated_syms.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/verilated_sym_props.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/vltstd/sv_vpi_user.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/vltstd/vpi_user.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/verilated_vcd_c.h \
-  /opt/homebrew/Cellar/verilator/5.052/share/verilator/include/verilated_trace.h
+ /home/biomech/fpga/venv_fpga/lib/python3.12/site-packages/cocotb/share/lib/verilator/verilator.cpp \
+ Vtop.h /usr/share/verilator/include/verilated.h \
+ /usr/share/verilator/include/verilatedos.h \
+ /usr/share/verilator/include/verilated_config.h \
+ /usr/share/verilator/include/verilated_types.h \
+ /usr/share/verilator/include/verilated_funcs.h \
+ /usr/share/verilator/include/vltstd/svdpi.h \
+ /usr/share/verilator/include/verilated_vpi.h \
+ /usr/share/verilator/include/verilated.h \
+ /usr/share/verilator/include/verilated_syms.h \
+ /usr/share/verilator/include/verilated_sym_props.h \
+ /usr/share/verilator/include/vltstd/sv_vpi_user.h \
+ /usr/share/verilator/include/vltstd/vpi_user.h \
+ /usr/share/verilator/include/verilated_vcd_c.h \
+ /usr/share/verilator/include/verilated_trace.h

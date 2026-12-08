@@ -10,7 +10,7 @@
 
 class Vtop__Syms;
 
-class alignas(VL_CACHE_LINE_BYTES) Vtop___024root final {
+class alignas(VL_CACHE_LINE_BYTES) Vtop___024root final : public VerilatedModule {
   public:
 
     // DESIGN SPECIFIC STATE
@@ -34,7 +34,10 @@ class alignas(VL_CACHE_LINE_BYTES) Vtop___024root final {
     CData/*0:0*/ pid_controller__DOT__i_clamp;
     CData/*0:0*/ pid_controller__DOT__sat_hi_current;
     CData/*0:0*/ pid_controller__DOT__sat_lo_current;
-    CData/*0:0*/ __Vtrigprevexpr___TOP__pid_controller__DOT__clk__0;
+    CData/*0:0*/ __VstlFirstIteration;
+    CData/*0:0*/ __VicoFirstIteration;
+    CData/*0:0*/ __Vtrigprevexpr___TOP__clk__0;
+    CData/*0:0*/ __VactContinue;
     VL_IN16(inp_state,11,0);
     VL_IN16(des_state,11,0);
     VL_IN16(Kp,15,0);
@@ -63,15 +66,15 @@ class alignas(VL_CACHE_LINE_BYTES) Vtop___024root final {
     IData/*31:0*/ pid_controller__DOT__pid_sum;
     IData/*31:0*/ pid_controller__DOT__unbounded_pid_sum;
     IData/*28:0*/ pid_controller__DOT__i_bounded;
+    IData/*31:0*/ __VactIterCount;
     QData/*33:0*/ pid_controller__DOT__d_wide_prod;
-    VlUnpacked<QData/*63:0*/, 1> __VstlTriggered;
-    VlUnpacked<QData/*63:0*/, 1> __VicoTriggered;
-    VlUnpacked<QData/*63:0*/, 1> __VactTriggered;
-    VlUnpacked<QData/*63:0*/, 1> __VnbaTriggered;
+    VlTriggerVec<1> __VstlTriggered;
+    VlTriggerVec<1> __VicoTriggered;
+    VlTriggerVec<1> __VactTriggered;
+    VlTriggerVec<1> __VnbaTriggered;
 
     // INTERNAL VARIABLES
-    Vtop__Syms* vlSymsp;
-    const char* vlNamep;
+    Vtop__Syms* const vlSymsp;
 
     // PARAMETERS
     static constexpr SData/*11:0*/ pid_controller__DOT__OUT_MAX = 0x07ffU;
@@ -86,7 +89,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vtop___024root final {
     static constexpr IData/*28:0*/ pid_controller__DOT__I_MIN = 0x1fff99a7U;
 
     // CONSTRUCTORS
-    Vtop___024root(Vtop__Syms* symsp, const char* namep);
+    Vtop___024root(Vtop__Syms* symsp, const char* v__name);
     ~Vtop___024root();
     VL_UNCOPYABLE(Vtop___024root);
 
