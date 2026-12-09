@@ -3,7 +3,7 @@
 module pid_controller #(
     GAIN_DATA_WIDTH = 16,
     SIG_DATA_WIDTH = 12,
-    FRAC_WIDTH = 7 // for Q5.7
+    FRAC_WIDTH = SIG_DATA_WIDTH - 5 // for Q5.7
     //rationale: output is +/-5m which requires 25 < 2^5
 ) (
     input wire          clk,

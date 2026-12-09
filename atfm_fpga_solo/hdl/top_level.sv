@@ -544,7 +544,7 @@ module top_level
     logic signed [VEL_BIT_WIDTH - 1:0] vel_m;
     assign vel_m = (signed_theta_m <<< VEL_PREC_WIDTH) - ($signed(theta_m_d) <<< VEL_PREC_WIDTH);
     logic [PROJ_POS_BIT_WIDTH - 2:0] delta_proj_theta;
-    logic [PROJ_POS_BIT_WIDTH - 1:0] proj_theta, proj_elec_theta;
+    logic [PROJ_POS_BIT_WIDTH - 1:0] proj_theta, proj_elec_theta, theta_tilde_elec;
     assign proj_elec_theta = 24 * proj_theta;
 
     always_ff @(posedge clk_100mhz) begin
@@ -564,11 +564,321 @@ module top_level
         .ROUND(1), .CLAMP(0)) proj_theta_mult ( .X(vel_m), .Y(proj_dt), .Z(delta_proj_theta));
 
     // ------------------ 2. PID Control + Trajectory ------------------ //
+    logic [PROJ_POS_BIT_WIDTH - 1:0] theta_m_des, vel_m_des, accel_m_des; // given
+    assign theta_m_des = 1'b1 <<< (PROJ_POS_BIT_WIDTH/2); //TODO: put in actual value
+
+    logic [GAIN_DATA_WIDTH - 1:0] KP, KI, KD; // given
+    logic signed [PROJ_POS_BIT_WIDTH - 1:0] out_cmd; 
+    logic pid_valid_out;
+
+    pid_controller #(.GAIN_DATA_WIDTH(16), .SIG_DATA_WIDTH(PROJ_POS_BIT_WIDTH) // for Q5.7
+        ) theta_proj_pid (
+        .clk(clk_100mhz),
+        .rst(rst),
+        .data_valid_in(1'b1), //TODO: 4kHz trigger
+        .inp_state(proj_theta),
+        .des_state(theta_m_des),
+        .Kp(KP),
+        .Ki(KI),
+        .Kd(KD),
+        .out_cmd(out_cmd),
+        .sat_hi(),       // output clamped at max (2^ (SIG_DATA_WIDTH - 1)- 1)
+        .sat_lo(),        // output clamped at min (-1 * 2^ (SIG_DATA_WIDTH - 1))
+        .data_valid_out(pid_valid_out),
+        .busy()
+    );
+    
+    
+    // ------------------ 4. Position Alignment ------------------ //
+    localparam DELTA_ELEC_DEG = 5; // TODO: verif this is 5 electrical degrees
+    assign theta_tilde_elec = proj_elec_theta - DELTA_ELEC_DEG; // TODO: should it be +/- dep on cos vs sine?
 
 
+    // ------------------ 5. Harmonic Modulation ------------------ //
+    localparam CORDIC_BIT_WIDTH = POS_BIT_WIDTH; //18
+    logic signed [CORDIC_BIT_WIDTH-1:0] signed_angle_in;
+    logic [CORDIC_BIT_WIDTH-1:0] angle_in;
 
     localparam NUM_MODULATORS = 8;
     localparam MAX_HARMONIC = 10;
+
+    logic signed [NUM_MODULATORS-1:0] [CORDIC_BIT_WIDTH-1:0] mod_sum_out_arr;
+    logic [NUM_MODULATORS-1:0] mod_val_out_arr, mod_busy_arr;
+    logic signed [MAX_HARMONIC-1:0][CORDIC_BIT_WIDTH-1:0] an_vals [NUM_MODULATORS];
+    logic signed [MAX_HARMONIC-1:0][CORDIC_BIT_WIDTH-1:0] bn_vals [NUM_MODULATORS];
+    localparam TADAPT_IDX = 1;
+
+    /* Create fake a_n, b_n, coefficient vectors except for TADAPT*/
+    always_ff @(posedge clk_100mhz) begin
+        if (rst) begin
+            for (int m = 0; m < NUM_MODULATORS; m++) begin
+                a_test_vals[m] <= '0;
+                b_test_vals[m] <= '0;
+            end
+        end else if (trig_rise_edge) begin
+            for (int k = 0; k < MAX_HARMONIC; k++) begin
+                //-1 = 18'sd131072, 1 = 18'sd131071
+                a_test_vals[0][k] <= 18'sd131071; // sin coeffs = -1
+                b_test_vals[0][k] <= 18'sd131071; //cos coeffs = -1
+                for (int m = 0; m < NUM_MODULATORS; m++) begin// different test coefficients for each signal so that vivado doesn't synth away
+                    if (m == TADAPT_IDX) begin
+                        a_test_vals[m][k] <= (a_test_vals[m][k] + (k + 1 + m));
+                        b_test_vals[m][k] <= b_test_vals[m][k] + (2*k + 1 + 3*m);
+                    end
+                end
+            end
+        end
+    end
+
+    logic trig_rise_edge, psoc_trigger_in_d;
+    assign trig_rise_edge = (!psoc_trigger_in_d && psoc_trigger_in); //on rising edge of trigger in
+
+    // Latch, then send cossin cordic data over spi
+    // logic [8 * NUM_SPI_BYTES -1 :0] spi_ang_cossin_pkt;
+
+    
+    logic [HEADER_BIT_WIDTH-1:0] total_clk_cycles_ctr;
+    logic hgen_valid_in, hgen_valid_out, hgen_busy;
+
+    assign signed_angle_in = theta_tilde_elec;
+
+    logic signed [MAX_HARMONIC-1:0] [CORDIC_BIT_WIDTH-1:0] sin_reg;
+    logic signed [MAX_HARMONIC-1:0] [CORDIC_BIT_WIDTH-1:0] cos_reg; // Output cosine for [1, MAX_HARMONIC]
+    // logic signed [CORDIC_BIT_WIDTH-1:0] angle_in;
+    // assign angle_in = phase + (i * (1 << CORDIC_BIT_WIDTH)) / NUM_MODULATORS ; // wraps naturally, which is correct for angles
+
+    /* Generates MAX_HARMONIC number of cordic modules within */
+    harmonic_generator #(
+        .MAX_HARMONIC(MAX_HARMONIC),
+        .DATA_WIDTH(CORDIC_BIT_WIDTH)
+    ) full_hgen (
+        .clk(clk_100mhz),
+        .rst(rst),
+        .data_valid_in(hgen_valid_in),
+        .angle(signed_angle_in),
+        .cos_arr_out(cos_reg),
+        .sin_arr_out(sin_reg),
+        .data_valid_out(hgen_valid_out),
+        .busy(hgen_busy)
+    );
+
+    //one modulator per signal
+    generate
+        for (genvar i = 0; i < NUM_MODULATORS; i++) begin : signal_modulators
+            modulator #(
+                .MAX_HARMONIC(MAX_HARMONIC),
+                .DATA_WIDTH(CORDIC_BIT_WIDTH)
+            ) kth_modulator (
+                .clk(clk_100mhz),
+                .rst(rst),
+                .data_valid_in(hgen_valid_out),
+                .a_values(an_vals[i]),
+                .b_values(bn_vals[i]),
+                .cos_harmonics(cos_reg),
+                .sin_harmonics(sin_reg),
+                .modulator_sum_out(mod_sum_out_arr[i]),
+                .data_valid_out(mod_val_out_arr[i]),
+                .busy(mod_busy_arr[i])
+            );
+        end
+    endgenerate
+
+    logic [CORDIC_BIT_WIDTH - 1:0] Tcog, Tadapt, f_ia, K_ta, d_ia_dtheta, f_ib, K_tb, d_ib_dtheta;
+    assign Tcog = mod_sum_out_arr[0];
+    assign Tadapt = mod_sum_out_arr[TADAPT_IDX];
+    assign f_ia = mod_sum_out_arr[2];
+    assign K_ta = mod_sum_out_arr[3];
+    assign d_ia_dtheta = mod_sum_out_arr[4];
+    assign f_ib = mod_sum_out_arr[5];
+    assign K_tb = mod_sum_out_arr[6];
+    assign d_ib_dtheta = mod_sum_out_arr[7];
+
+    // ------------------ 6. Widrow Hoff Coefficient Updates ------------------ //
+    //TODO: double check resid_pos_err, and whether it should be in electrical angles
+    logic [PROJ_POS_BIT_WIDTH:0] wh_pos_err;
+    assign wh_pos_err = 24*(proj_theta - theta_m_des); //in electrical angles
+
+    //these should be signed, and assigned to some value
+    localparam [PROJ_POS_BIT_WIDTH-1:0] MU;
+    localparam [PROJ_POS_BIT_WIDTH-1:0] LEAKAGE;
+
+    widrow_hoff_coeff_gen #(
+    .MAX_HARMONIC(MAX_HARMONIC),
+    .DATA_WIDTH(PROJ_POS_BIT_WIDTH),    // err, sin, cos, an/bn: signed Q1.(DATA_WIDTH-1)
+    .MU_FRAC(PROJ_POS_BIT_WIDTH),    // mu, leakage: signed, F = MU_FRAC, must be >= 0
+    .W_WIDTH(PROJ_POS_BIT_WIDTH),    // internal weights: signed Q1.31
+    .W_FRAC(),    // since coeff is in [-1, 1]
+    .LEARNING_RATE_PERIOD(25000)  // 4kHz period = 100MHz/4kHz
+    ) wid_hoff_Tadapt_gen (
+    .clk(clk_100mhz),
+    .rst(rst),
+    .data_valid_in(),                  // unused for now - replace learning_rate_period with this 4kHz trigger
+    .mu(MU),
+    .leakage(LEAKAGE),
+    .resid_pos_err(wh_pos_err),
+    .sin_arr_in(sin_reg),
+    .cos_arr_in(cos_reg),  // [i] = cos((i+1)*angle)
+    .an_out(an_vals[TADAPT_IDX]),
+    .bn_out(bn_vals[TADAPT_IDX]),
+    .data_valid_out()
+);
+
+    // ------------------ 6. Trajectory Calculations ------------------ //
+    //TODO: put actual values into T_M_DES, BETA_DAMP, J_DAMP
+    //TODO: right now, assuming none of the following are floats and all 4 pid/damp values are DAMP_INT_WIDTH = 16
+
+    localparam T_M_DES; // random 16-bit T_m_des constant
+    localparam DAMP_INT_WIDTH = 16;
+    // localparam DAMP_FRAC_WIDTH = 13; // --> assuming integer
+    localparam BETA_DAMP; //TODO: Change to real values - random 16 bit 1st-order damping constant
+    localparam J_DAMP =; //TODO: Change to real values - random 16 bit 2nd-order damping constant
+    localparam [2*DAMP_INT_WIDTH-1: 0] beta_prod, j_prod;
+    localparam [DAMP_INT_WIDTH + 2: 0] damp_and_traj_sum;
+    localparam [CORDIC_BIT_WIDTH - 1:0] T_inter_sum;
+    localparam [PROJ_POS_BIT_WIDTH + 3: 0] T_m_sum;
+
+    typedef enum logic [1:0] {
+        IDLE,
+        DAMP_SUM,   // add three terms
+        SUM_FULL_T_M     // add PID out_cmd
+    } sum_state_t;
+
+    sum_state_t state;
+    logic start_T_m_sum_d, start_Kt0_div;
+
+    // 3 cycle latency to pipeline math and get T_m_sum
+    always_ff @(posedge clk_100mhz) begin
+        if (rst) begin
+            beta_prod <= '0;
+            j_prod <= '0;
+
+            damp_and_traj_sum <= '0;
+            T_m_sum <= '0;
+            T_inter_sum <= '0;
+            start_T_m_sum_d <= 1'b0;
+            start_Kt0_div <= 1'b0;
+            state <= IDLE;
+        end else begin 
+            // implicit IDLE state
+            start_Kt0_div <= 1'b0;
+            start_T_m_sum_d <= (state == SUM_FULL_T_M);
+            if (pid_valid_out) begin // multiply
+                beta_prod <= BETA_DAMP * vel_m_des;
+                j_prod <= J_DAMP * accel_m_des;
+                T_inter_sum <= Tcog + Tadapt + T_M_DES;
+
+                state <= DAMP_SUM;
+            end else begin
+                case (state)
+                    DAMP_SUM: begin // add three terms
+                        damp_and_traj_sum <= beta_prod + j_prod + T_inter_sum;
+                        state <= SUM_FULL_T_M;
+                    end
+                    SUM_FULL_T_M: begin // add PID out_cmd
+                        T_m_sum <= out_cmd + (PROJ_POS_BIT_WIDTH)'(damp_and_traj_sum);
+                        start_Kt0_div <= 1'b1;
+                        state <= IDLE;
+                    end
+                    default: state <= IDLE;
+                endcase
+            end
+        end
+    end
+
+    // ------------------ 7. Other Harmonic Modulator Operations ------------------ //
+    //TODO: update KT0_INV to a real value
+    localparam KT0_INV_WIDTH; //TODO: Change to real values
+    localparam KT0_INV;//some float that = 1/Kt
+
+    localparam IQ_WIDTH = CORDIC_BIT_WIDTH;
+    localparam IQ_REG_WIDTH = PROJ_POS_BIT_WIDTH + 3 + KT0_INV_WIDTH;
+    logic [IQ_REG_WIDTH-1:0] i_q_reg;
+    logic [CORDIC_BIT_WIDTH-1:0] i_q;
+    assign i_q = i_q_reg >>> (IQ_REG_WIDTH - CORDIC_BIT_WIDTH);
+
+    //TODO: Change to real values
+    localparam LA;
+    localparam LB;
+    localparam NPP;
+    localparam LA_PROD_WIDTH;
+    localparam LB_PROD_WIDTH;
+    logic [LA_PROD_WIDTH-1:0] la_prod;
+    assign la_prod = LA * NPP * vel_m_des;
+
+    logic [LB_PROD_WIDTH-1:0] lb_prod;
+    assign lb_prod = LB * NPP * vel_m_des;
+
+    localparam R_WIDTH;
+    logic [R_WIDTH-1:0] Ra, Rb;
+
+    typedef enum logic [1:0] {
+        IDLE,
+        A_TERMS,   // 
+        B_TERMS,     //
+        MULT_R_SUM_TERMS_1,
+        MULT_R_SUM_TERMS_2,
+        FINAL_SUM,
+        DIVIDE_VBUS 
+    } motor_math_state_t;
+
+    motor_math_state_t motor_math_state;
+
+
+    //TODO: store intermediate products/sums (XX) into actual registers
+    localparam X_WIDTH;
+    logic [X_WIDTH-1:0] X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11, X12;
+
+
+
+    always_ff @(posedge clk_100mhz) begin
+        if (rst) begin
+            i_q <= '0;
+            motor_math_state <= IDLE;
+        end
+        else begin
+            if (start_Kt0_div) begin
+                i_q_reg <= KT0_INV * T_m_sum;
+                motor_math_state <= A_TERMS;
+            end 
+            else begin
+                case (motor_math_state)
+                    A_TERMS: begin // add three terms
+                        X1 <= f_ia * iq;
+                        X2 <= K_ta * vel_m_des;
+                        X3 <= d_ia_dtheta * la_prod;
+                        motor_math_state <= B_TERMS;
+                    end
+                    B_TERMS: begin // add PID out_cmd
+                        X4 <= f_ib * iq;
+                        X5 <= K_tb * vel_m_des;
+                        X6 <= d_ib_dtheta * lb_prod;
+                        motor_math_state <= MULT_R_SUM_TERMS_1;
+                    end
+                    MULT_R_SUM_TERMS_1: begin
+                        X7 <= Ra * X1;
+                        X8 <= X2 + X3;
+                        motor_math_state <= MULT_R_SUM_TERMS_2;
+                    end
+                    MULT_R_SUM_TERMS_2: begin
+                        X9 <= Rb * X4;
+                        X10 <= X5 + X6;
+                        motor_math_state <= FINAL_SUM;
+                    end
+                    FINAL_SUM: begin
+                        X11 <= X7 + X8;
+                        X12 <= X9 + X10;
+                        motor_math_state <= DIVIDE_VBUS;
+                    end
+                    DIVIDE_VBUS: begin
+                        //TODO: import divider module OR multiply by 1/VBUS to get duty_a and duty_b outputs
+                        //duty_a
+                        //duty_b
+                    end
+                    default: state <= IDLE;
+                endcase
+            end
+        end
+    end
 
 
 

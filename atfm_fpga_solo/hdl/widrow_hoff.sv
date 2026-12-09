@@ -2,15 +2,15 @@
 module widrow_hoff_coeff_gen #(
     parameter int MAX_HARMONIC         = 10,
     parameter int DATA_WIDTH           = 16,    // err, sin, cos, an/bn: signed Q1.(DATA_WIDTH-1)
-    parameter int MU_FRAC              = 20,    // mu, leakage: signed, F = MU_FRAC, must be >= 0
-    parameter int W_WIDTH              = 32,    // internal weights: signed Q1.31
-    parameter int W_FRAC               = 31,    // since coeff is in [-1, 1]
+    parameter int MU_FRAC              = DATA_WIDTH,    // mu, leakage: signed, F = MU_FRAC, must be >= 0
+    parameter int W_WIDTH              = DATA_WIDTH,    // internal weights: signed Q1.31
+    parameter int W_FRAC               = DATA_WIDTH-1,    // since coeff is in [-1, 1]
     parameter int LEARNING_RATE_PERIOD = 25000  // 100MHz/4kHz
 ) (
     input  wire clk,
     input  wire rst,
     input  wire data_valid_in,                  // unused for now - replace learning_rate_period with this 4kHz trigger
-    input  wire [DATA_WIDTH-1:0] angle,         // unused
+    // input  wire [DATA_WIDTH-1:0] angle,         // unused
     input  wire signed [DATA_WIDTH-1:0] mu,
     input  wire signed [DATA_WIDTH-1:0] leakage,
     input  wire signed [DATA_WIDTH-1:0] resid_pos_err,

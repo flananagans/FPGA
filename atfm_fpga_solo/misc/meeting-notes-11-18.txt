@@ -17,7 +17,7 @@ theta_proj = theta_meas_now + vel_filt * prof_dt
 estimating where we should be at that time
 
 multiply theta_proj by 24 to get it in electrical angles
-theta_tilda = theta_proj - delta/2
+theta_tilda = theta_proj_elec - delta/2
 
 for the error on top
 
