@@ -1,1 +1,0 @@
-{"name": "add_q2.2_q1.3_to_q2.3_exh_UNDER", "tag": "corners", "format": "Q2.2 + Q1.3 -> Q2.3", "iz": 2, "need": 3, "obs": 3, "n": 256, "ovf": 32, "flag": 32, "undet": 0, "false": 0, "mism": 0, "tmax": 0.0, "tmean": 0.0, "wmax": 4.0, "result": "pass"}

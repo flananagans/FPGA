@@ -1,3 +1,59 @@
+Notes 12/02:
+get theta_m from (18-bbit encoder value)
+veloicty filter
+
+multiply by 750 -> max speed = 380 counts/cycle -> fits within 32-bits
+divide by 1 = divde by 24kHz -> why Kd is much higher
+
+18-bit encos mapping to 32-bit -> to deal with overflow/wrapping
+then shift back down 18-bits
+proj_dt = encoder reading -> 15 us (spi transaction) + 1/24kHz control loop
+proj_dt~= 56us -> hard coded
+cs goes low -> 5us + spi xmit -> start processing data -> update PWM duty cycle
+counts shifted over by 14
+
+velocity is shifted by 14 and the 5 multiplied by
+theta_proj = theta_meas_now + vel_filt * prof_dt
+estimating where we should be at that time
+
+multiply theta_proj by 24 to get it in electrical angles
+theta_tilda = theta_proj - delta/2
+
+for the error on top
+
+
+harmonizer -> takes mechanical angle and first ten harmonics of electrical angle (24*)
+the harmonizer does unit conversions through the coefficients
+Kt = [V/ (rad/s)]
+
+delta is ~5 electrical degrees
+5/24 mechanical angles
+theta_tilda is in electrical degrees
+
+1/Kt0 ~= 14, Kt0 is around .07 s
+
+widrow hoff is updated every 4kHz
+if i count trigger up to 6 kHz -> update PID and coefficients
+--> get better SNR ratio on velocity estimates
+--> give it more time to get outside of motor changes in position
+
+f_i_a * 1/Kt * Ra
+should log Kt and fi
+
+getting Ra, Rb, theta_dot_m_des, La, Npp, Vbus are all given
+theta_dot_m_des doesn't necessarily change every 24kHz, but we are evaluating
+cogging -> active cancellation was done via widrow hoff, but now we can be less accurate
+adaptive -> cna be updated faster, bc magnitude is lower so it can change faster without overshooting
+--> picks up all the slack from the cogging estimates
+
+measure: voltage applied to coils, current applied to coils, motor position
+
+put in signal is test vector that has set frequencies (e.g. harmonics n=1 to n=10)
+should see coefficients related to that frequency should change to recreate the test vector
+
+coefficients array for the second harmonic (second index) grow to match the amplitude of the test vector
+updates based on error from expected - actual signal
+
 UPDATES 11/28:
 
 TODO 11/25

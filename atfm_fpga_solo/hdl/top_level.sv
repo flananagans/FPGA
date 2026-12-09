@@ -519,6 +519,62 @@ module top_level
     // *************************************************** //
 
 
+    // ***************** FULL SYSTEM PIPELINE ***************** //
+
+    // Mock Trigger (use psoc_trigger_in instead)
+    localparam PERIOD_24_KHZ = 4167; // = 100MHz / 24kHz
+    logic [$clog2(PERIOD_24_KHZ)-1:0] counter_24khz;
+
+    // ------------------ 1. Velocity Filter + Delay Compensation ------------------ //
+    localparam POS_BIT_WIDTH = 18;
+    localparam VEL_PREC_WIDTH = 5;
+    localparam VEL_BIT_WIDTH = POS_BIT_WIDTH - VEL_PREC_WIDTH;
+    localparam PROJ_DT_BIT_WIDTH = 18; // 56 us -> Q1.17
+    localparam PROJ_POS_BIT_WIDTH = 32;
+
+    // Inputs: theta_m (18-bit)
+    logic [POS_BIT_WIDTH - 1:0] theta_m;
+    logic [PROJ_DT_BIT_WIDTH - 1:0] proj_dt;
+    assign proj_dt = 18'sd7; // 7/2^17 =
+    // ^ need to multiply by 750 ish?
+
+    logic signed [POS_BIT_WIDTH - 1:0] signed_theta_m;
+    assign signed_theta_m = theta_m;
+    logic [POS_BIT_WIDTH - 1:0] theta_m_d;
+    logic signed [VEL_BIT_WIDTH - 1:0] vel_m;
+    assign vel_m = (signed_theta_m <<< VEL_PREC_WIDTH) - ($signed(theta_m_d) <<< VEL_PREC_WIDTH);
+    logic [PROJ_POS_BIT_WIDTH - 2:0] delta_proj_theta;
+    logic [PROJ_POS_BIT_WIDTH - 1:0] proj_theta, proj_elec_theta;
+    assign proj_elec_theta = 24 * proj_theta;
+
+    always_ff @(posedge clk_100mhz) begin
+        if (rst) begin
+            theta_m_d <= '0;
+        end else if (psoc_trigger_in) begin
+            theta_m_d <= theta_m;
+            proj_theta <= (PROJ_POS_BIT_WIDTH-1)'(theta_m) + delta_proj_theta;
+        end
+    end
+
+    //TODO: verify fixed point multiplication
+    fixed_pt_mult #(
+        .WIDTH_X(18), .FRAC_WIDTH_X(0), //    vel_m is Q18.0
+        .WIDTH_Y(18), .FRAC_WIDTH_Y(17), // proj_dt is Q0.17
+        .WIDTH_Z(PROJ_POS_BIT_WIDTH-1), .FRAC_WIDTH_Z(0),
+        .ROUND(1), .CLAMP(0)) proj_theta_mult ( .X(vel_m), .Y(proj_dt), .Z(delta_proj_theta));
+
+    // ------------------ 2. PID Control + Trajectory ------------------ //
+
+
+
+    localparam NUM_MODULATORS = 8;
+    localparam MAX_HARMONIC = 10;
+
+
+
+    // *************************************************** //
+
+
     // ***************** OTHER FPGA TEST SIGNALS ***************** //
 
     logic [2*CORDIC_BIT_WIDTH-1:0] test_sig_out, latch_sig_out;

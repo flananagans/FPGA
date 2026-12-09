@@ -1,1 +1,0 @@
-{"name": "mul_q2.2xq2.2_to_q3.1_exh_UNDER", "tag": "z_boundary", "format": "Q2.2 x Q2.2 -> Q3.1", "iz": 3, "need": 4, "obs": 4, "n": 159, "ovf": 1, "flag": 1, "undet": 0, "false": 0, "mism": 0, "tmax": 0.875, "tmean": -0.3686708860759494, "wmax": 8.0, "result": "pass"}

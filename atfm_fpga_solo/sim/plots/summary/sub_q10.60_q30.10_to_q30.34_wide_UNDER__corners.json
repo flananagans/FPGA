@@ -1,1 +1,0 @@
-{"name": "sub_q10.60_q30.10_to_q30.34_wide_UNDER", "tag": "corners", "format": "Q10.60 - Q30.10 -> Q30.34", "iz": 30, "need": 31, "obs": 31, "n": 1225, "ovf": 63, "flag": 63, "undet": 0, "false": 0, "mism": 0, "tmax": 0.9999999850988388, "tmean": -0.4027538712099579, "wmax": 1073741824.0, "result": "pass"}

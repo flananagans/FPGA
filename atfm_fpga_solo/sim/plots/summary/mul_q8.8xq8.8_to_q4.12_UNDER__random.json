@@ -1,1 +1,0 @@
-{"name": "mul_q8.8xq8.8_to_q4.12_UNDER", "tag": "random", "format": "Q8.8 x Q8.8 -> Q4.12", "iz": 4, "need": 16, "obs": 16, "n": 4000, "ovf": 2748, "flag": 2748, "undet": 0, "false": 0, "mism": 0, "tmax": 0.9375, "tmean": -0.38009185303514376, "wmax": 16384.00018310547, "result": "pass"}

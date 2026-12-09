@@ -1,1 +1,0 @@
-{"name": "mul_q8.40xq20.20_to_q28.60_wide", "tag": "random", "format": "Q8.40 x Q20.20 -> Q28.60", "iz": 28, "need": 28, "obs": 28, "n": 4000, "ovf": 0, "flag": 0, "undet": 0, "false": 0, "mism": 0, "tmax": 0.0, "tmean": 0.0, "wmax": 0.0, "result": "pass"}

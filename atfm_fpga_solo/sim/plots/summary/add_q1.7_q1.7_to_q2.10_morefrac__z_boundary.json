@@ -1,1 +1,0 @@
-{"name": "add_q1.7_q1.7_to_q2.10_morefrac", "tag": "z_boundary", "format": "Q1.7 + Q1.7 -> Q2.10", "iz": 2, "need": 2, "obs": 2, "n": 252, "ovf": 0, "flag": 0, "undet": 0, "false": 0, "mism": 0, "tmax": 0.0, "tmean": 0.0, "wmax": 0.0, "result": "pass"}

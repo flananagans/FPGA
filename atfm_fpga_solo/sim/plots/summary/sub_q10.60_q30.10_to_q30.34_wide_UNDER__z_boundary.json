@@ -1,1 +1,0 @@
-{"name": "sub_q10.60_q30.10_to_q30.34_wide_UNDER", "tag": "z_boundary", "format": "Q10.60 - Q30.10 -> Q30.34", "iz": 30, "need": 31, "obs": 31, "n": 316, "ovf": 54, "flag": 54, "undet": 0, "false": 0, "mism": 0, "tmax": 0.9999999850988388, "tmean": -0.4310482538497175, "wmax": 1073741824.0, "result": "pass"}
