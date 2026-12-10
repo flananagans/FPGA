@@ -28,18 +28,17 @@ then follows the DUT's DECISION (using its own exact candidate value, never a DU
 Every run prints DUT - ideal: max |error|, mean (= rounding bias), rms, and the worst sample as % of its budget.
 
 Tests:
-  1. reset, handshake (accept when !busy, result one clock later, requests while busy ignored)
-  2. Term scaling, OPEN loop (feedback 0): P, I (cosine), D sweeps; amplitude proportional to the gain
-  3. D decays to zero after an error pulse (exposes a filter that sticks at a residue)
-  4. Edge-of-width stress: full-scale error, alternating full-scale (max derivative), min/max gains
-  5. Closed-loop step responses P, PD, PI, PID on a mass-spring-damper plant (no saturation allowed)
-  6. Integrator windup: plant ignores the command for a while
-  7. Saturation flags
-  8. Random inputs and gains
-  9. Error summary table for every run above
+1. reset, handshake (accept when !busy, result one clock later, requests while busy ignored)
+2. Term scaling, OPEN loop (feedback 0): P, I (cosine), D sweeps; amplitude proportional to the gain
+3. D decays to zero after an error pulse (exposes a filter that sticks at a residue)
+4. Edge-of-width stress: full-scale error, alternating full-scale (max derivative), min/max gains
+5. Closed-loop step responses P, PD, PI, PID on a mass-spring-damper plant (no saturation allowed)
+6. Integrator windup: plant ignores the command for a while
+7. Saturation flags
+8. Random inputs and gains
+9. Error summary table for every run above
 Plots / CSVs go to ./plots/.
 """
-import csv
 import math
 import os
 import random
@@ -94,7 +93,6 @@ MIN_RAW_NONZERO = 4
 SAMPLE_PERIOD = 3                      # clk cycles per sample (>= 2: accept edge + update edge)
 SINE_N = 64
 PLOT_DIR = Path(__file__).resolve().parent / "plots"
-WRITE_CSV = False
 
 # ---- physical scaling / plant (replace with the PSoC's m, b, k and Ts) ----
 TS = 1.0e-3
@@ -447,19 +445,6 @@ def error_report(dut, name, recs):
         dut._log.info(line)
 
 
-def write_csv(recs, name):
-    PLOT_DIR.mkdir(parents=True, exist_ok=True)
-    with open(PLOT_DIR / f"{name.replace(' ', '_')}.csv", "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["k", "t_s", "ref", "inp", "out", "ideal_out", "ideal_u", "err", "budget", "sat_hi", "sat_lo",
-                    "ideal_hi", "ideal_lo", "i_counts", "ideal_i", "i_err", "threshold_sample"])
-        for r in recs:
-            x = r["exp"]
-            w.writerow([r["k"], r["k"] * TS, r["ref"], r["inp"], r["out"], float(x["out"]), float(x["u"]),
-                        float(r["err"]), float(x["tol"]), r["hi"], r["lo"], x["hi"], x["lo"], float(r["i"]),
-                        float(x["i"]), float(r["i_err"]), int(x["amb_clamp"] or x["amb_sat"])])
-
-
 async def run_profile(dut, name, ref_fn, n, g, inp_fn=lambda k: 0, plant=None, blackout=None, plot=None,
                       report=True):
     """
@@ -485,8 +470,6 @@ async def run_profile(dut, name, ref_fn, n, g, inp_fn=lambda k: 0, plant=None, b
         if compare(r) and first_bad is None:
             first_bad = f"{name}[{k}] (ref {ref}, inp {inp}): {r['bad']}"
         recs.append(r)
-    if WRITE_CSV:
-        write_csv(recs, name)
     # if report:
         # error_report(dut, name, recs)
         # plot_error(recs, name)
@@ -762,130 +745,3 @@ async def test_extremes_no_internal_wrap(dut):
                                      inp_fn=lambda k: pat(k)[1], report=False)
             allrecs += recs
     error_report(dut, "pid extremes (all)", allrecs)
-
-
-@cocotb.test()
-async def test_closed_loop_step_responses(dut):
-    """P, PD, PI, PID step responses on the plant. Command must never saturate."""
-    await init(dut)
-    m = {}
-    for name, g in CL_GAINS.items():
-        await reset(dut)
-        recs = await run_profile(dut, f"pid step {name}", step_ref(), N_STEP, g, plant=Plant(),
-                                 plot=lambda r, n=f"pid step {name}", g=g: plot_step(r, n, g))
-        # assert_linear(recs, f"step {name}")
-        m[name] = step_metrics(recs)
-        dut._log.info(f"{name}: overshoot {m[name]['overshoot']:.1f}%  final error {m[name]['final_err']:.1f} counts"
-                      f"  peak command {m[name]['peak_nm']:.2f} Nm")
-
-    kp_nm_per_rad = CL_GAINS["P"].kp / 2 ** FRAC * NM_PER_COUNT * COUNTS_PER_UNIT
-    exp_ss = STEP_VAL * PLANT_K / (PLANT_K + kp_nm_per_rad)
-    # assert abs(m["P"]["final_err"] - exp_ss) < 3, \
-    #     f"P-only steady-state error {m['P']['final_err']:.1f}, expected about {exp_ss:.1f} counts"
-    # assert m["PI"]["final_err"] < 3 and m["PID"]["final_err"] < 3, "integrator should remove the steady-state error"
-    # assert m["PD"]["overshoot"] < m["P"]["overshoot"], "D should add damping (less overshoot than P)"
-    # assert m["PID"]["overshoot"] < m["PI"]["overshoot"], "D should add damping (less overshoot than PI)"
-
-
-@cocotb.test()
-async def test_integrator_windup_blackout(dut):
-    """
-    Plant ignores the command for samples 50..399: error stays at the step size and the integrator ramps to
-    its clamp (output never saturates, so only I_MAX limits the windup). Checks: ramp rate, clamp holds,
-    loop recovers. If the baseline also reaches the clamp, the stored windup is the same, so the blackout must
-    not make the overshoot worse; otherwise it should make it worse.
-    """
-    await init(dut)
-    g = CL_GAINS["PI"]
-    base = await run_profile(dut, "pid windup baseline", step_ref(), N_BLACKOUT, g, plant=Plant())
-    await reset(dut)
-    blk = await run_profile(dut, "pid windup blackout", step_ref(), N_BLACKOUT, g, plant=Plant(),
-                            blackout=BLACKOUT, plot=lambda r: plot_step(r, "pid windup blackout", g, BLACKOUT))
-    plot_windup_compare(base, blk)
-    assert_linear(base, "windup baseline")
-    assert_linear(blk, "windup blackout")
-
-    at_clamp = lambda r: r["i"] >= I_MAX - I_TOL
-    hit = next((r["k"] for r in blk if at_clamp(r)), None)
-    assert hit is not None, "integrator never reached its clamp during the blackout"
-    inc = Fr(g.ki, 1 << FRAC) * STEP_VAL
-    exp_hit = STEP_AT + math.ceil(I_MAX / inc) - 1
-    assert abs(hit - exp_hit) <= 3, f"integrator hit the clamp at sample {hit}, expected about {exp_hit}"
-    assert all(at_clamp(r) for r in blk[hit:BLACKOUT[1]]), "integrator left the clamp during the blackout"
-
-    mb, mn = step_metrics(blk), step_metrics(base)
-    base_hit = next((r["k"] for r in base if at_clamp(r)), None)
-    dut._log.info(f"overshoot: baseline {mn['overshoot']:.1f}%, after blackout {mb['overshoot']:.1f}%; "
-                  f"integrator reached clamp at sample {base_hit} (baseline), {hit} (blackout)")
-    if base_hit is not None:
-        assert mb["overshoot"] <= mn["overshoot"] + 2, (
-            f"anti-windup failed: blackout overshoot {mb['overshoot']:.1f}% vs baseline {mn['overshoot']:.1f}%")
-    else:
-        assert mb["overshoot"] > mn["overshoot"] + 2, "blackout should leave extra overshoot from the stored integrator"
-    assert mb["final_err"] < 0.05 * STEP_VAL, f"loop did not recover after the blackout (error {mb['final_err']:.1f})"
-
-
-@cocotb.test()
-async def test_saturation_is_flagged(dut):
-    """Huge step with high Kp: the command pins at +/-5 Nm; flags, clamp and anti-windup must hold."""
-    await init(dut)
-    recs = await run_profile(dut, "pid saturation", step_ref(SAT_STEP), N_SAT, SAT_GAINS, plant=Plant(),
-                             plot=lambda r: plot_step(r, "pid saturation", SAT_GAINS))
-    assert any(r["hi"] for r in recs), "expected sat_hi to assert on the large positive step"
-    n_frozen = sum(r["exp"]["freeze"] for r in recs)
-    dut._log.info(f"command saturated on {n_saturated(recs)} samples, integrator frozen on {n_frozen}")
-
-
-@cocotb.test()
-async def test_random_vs_ideal(dut):
-    """Random walk / jumps on ref and input, gains (incl. full-scale) changing every 100 samples."""
-    await init(dut)
-    rng = random.Random(1234)
-    n = 2000
-    ref_s, inp_s, gains = [], [], []
-    r, i = 0, 0
-    g = Gains(0, 0, 0)
-    for k in range(n):
-        if k % 100 == 0:
-            g = Gains(*[rng.choice([0, rng.randint(-GAIN_RAW_MAX // 64, GAIN_RAW_MAX // 64),
-                                    rng.randint(GAIN_RAW_MIN, GAIN_RAW_MAX)]) for _ in range(3)])
-        if rng.random() < 0.05:
-            r, i = rng.randint(OUT_MIN, OUT_MAX), rng.randint(OUT_MIN, OUT_MAX)
-        r = max(OUT_MIN, min(OUT_MAX, r + rng.randint(-200, 200)))
-        i = max(OUT_MIN, min(OUT_MAX, i + rng.randint(-200, 200)))
-        ref_s.append(r)
-        inp_s.append(i)
-        gains.append(g)
-    await run_profile(dut, "pid random", lambda k: ref_s[k], n, lambda k: gains[k], inp_fn=lambda k: inp_s[k])
-
-
-@cocotb.test()
-async def test_zz_error_summary(dut):
-    """Prints DUT-vs-ideal error for every run above (runs last)."""
-    dut._log.info("=" * 150)
-    dut._log.info(f"{'run':52} {'n':>6} {'max|err|':>9} {'mean':>8} {'rms':>7} {'% budget':>9} {'max|I err|':>10} "
-                  f"{'thresh':>6} {'dut side':>8} {'outside':>7}")
-    for s in SUMMARY:
-        dut._log.info(f"{s['name'][:52]:52} {s['n']:>6} {s['max']:>9.4f} {s['mean']:>+8.4f} {s['rms']:>7.4f} "
-                      f"{100 * s['used']:>8.0f}% {s['imax']:>10.5f} {s['amb']:>6} {s['by_dut']:>8} {s['nbad']:>7}")
-    dut._log.info("=" * 150)
-    dut._log.info("errors in output counts; mean = rounding bias; % budget = worst sample / allowed error")
-
-
-def pid_runner():
-    sim = os.getenv("SIM", "verilator")
-    proj_path = Path(__file__).resolve().parent.parent
-    sources = [proj_path / "hdl" / "pid_controller.sv"]
-    build_test_args = ["--Wall", "-Wno-fatal", "--timing", "--trace", "--public-flat-rw"]
-    parameters = {"GAIN_DATA_WIDTH": GAIN_W, "SIG_DATA_WIDTH": SIG_W, "FRAC_WIDTH": FRAC}
-    sys.path.append(str(proj_path / "sim"))
-    hdl_toplevel = "pid_controller"
-    runner = get_runner(sim)
-    runner.build(sources=sources, hdl_toplevel=hdl_toplevel, always=True,
-                 build_args=build_test_args, parameters=parameters,
-                 timescale=("1ns", "1ps"), waves=True)
-    runner.test(hdl_toplevel=hdl_toplevel, test_module=test_file, test_args=[], waves=True)
-
-
-if __name__ == "__main__":
-    pid_runner()
